@@ -1,4 +1,4 @@
-[![arckhe-hyperframes-student-kit — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/)
+[![arckhe-hyperframes-student-kit — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/guia/index.html)
 
 # HyperFrames Student Kit
 
