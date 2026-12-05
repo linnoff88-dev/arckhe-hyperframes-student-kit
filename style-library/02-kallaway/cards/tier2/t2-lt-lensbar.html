@@ -1,199 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier2 · lower-third · LENSBAR
-  A horizontal lens-flare streak sweeps across once left-to-right, then the name
-  resolves sharp on a faint glass underlay behind it. Role fades up below.
-  The flare streak is a wide gradient bar with a bright hot core and soft wings.
-  Transparent overlay over live speaker footage.
-  Slots: name (~26 chars), role (~40 chars).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; background: transparent; }
-
-      #t2-lt-lens {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: transparent; overflow: hidden;
-        font-family: var(--font-display);
-      }
-
-      /* Localized soft bloom behind the name zone */
-      #t2-lt-lens .local-bloom {
-        position: absolute;
-        left: 40px; bottom: 90px;
-        width: 680px; height: 220px;
-        border-radius: 50%;
-        background: radial-gradient(ellipse at 38% 75%,
-          rgba(var(--accent-rgb), 0.22) 0%,
-          rgba(var(--accent-rgb), 0.06) 55%,
-          transparent 80%);
-        filter: blur(50px);
-        pointer-events: none;
-        z-index: 1;
-      }
-
-      /* Name zone container */
-      #t2-lt-lens .name-zone {
-        position: absolute;
-        left: 80px; bottom: 148px;
-        z-index: 3;
-        overflow: visible;
-      }
-
-      /* Dark glass backing behind the name — thin horizontal slab */
-      #t2-lt-lens .name-backing {
-        position: absolute;
-        left: -20px; top: -10px; right: -20px; bottom: -8px;
-        background: var(--glass-bg-dark);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        border-radius: 10px;
-        border: var(--stroke) solid var(--glass-border);
-        box-shadow: var(--glass-shadow);
-      }
-
-      #t2-lt-lens .name {
-        position: relative;
-        font-family: var(--font-display);
-        font-weight: var(--wt-bold);
-        font-size: 42px;
-        letter-spacing: var(--track-snug);
-        color: var(--white);
-        text-shadow: var(--textglow);
-        line-height: 1.1;
-        z-index: 2;
-        white-space: nowrap;
-      }
-
-      /* The sweeping flare streak — clipped to name zone width + overflow */
-      #t2-lt-lens .flare-track {
-        position: absolute;
-        left: 80px; bottom: 132px;
-        width: 700px; height: 86px;
-        overflow: hidden;
-        z-index: 4;
-        pointer-events: none;
-      }
-
-      #t2-lt-lens .flare-bar {
-        position: absolute;
-        top: 0; left: -320px;
-        width: 300px; height: 100%;
-        background: linear-gradient(90deg,
-          transparent 0%,
-          rgba(var(--accent-rgb), 0.08) 15%,
-          rgba(var(--accent-rgb), 0.40) 35%,
-          rgba(255, 255, 255, 0.82) 50%,
-          rgba(var(--accent-rgb), 0.40) 65%,
-          rgba(var(--accent-rgb), 0.08) 85%,
-          transparent 100%);
-        filter: blur(6px);
-      }
-
-      /* Bright hot core dot riding the center of the flare */
-      #t2-lt-lens .flare-hot {
-        position: absolute;
-        top: 50%; left: -170px;
-        transform: translateY(-50%);
-        width: 12px; height: 12px;
-        border-radius: 50%;
-        background: var(--white);
-        box-shadow:
-          0 0 24px 8px rgba(255,255,255,0.60),
-          0 0 60px 16px rgba(var(--accent-rgb), 0.55);
-      }
-
-      /* Role sits below */
-      #t2-lt-lens .role-wrap {
-        position: absolute;
-        left: 80px; bottom: 100px;
-        z-index: 2;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-
-      #t2-lt-lens .role-line {
-        width: 36px; height: 1.5px;
-        background: linear-gradient(90deg, var(--accent), transparent);
-        box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.55);
-      }
-
-      #t2-lt-lens .role {
-        font-family: var(--font-body);
-        font-weight: var(--wt-med);
-        font-size: 22px;
-        letter-spacing: 0.01em;
-        color: var(--text-dim);
-        line-height: 1.3;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t2-lt-lens"
-         data-composition-id="t2-lt-lens"
-         data-start="0"
-         data-width="1920"
-         data-height="1080">
-
-      <div class="local-bloom"></div>
-
-      <!-- name zone (backing + text) -->
-      <div class="name-zone">
-        <div class="name-backing"></div>
-        <div class="name" data-slot="name">Kallaway Osei</div>
-      </div>
-
-      <!-- flare sweep — separate layer on top -->
-      <div class="flare-track">
-        <div class="flare-bar" id="lens-bar"></div>
-        <div class="flare-hot" id="lens-hot"></div>
-      </div>
-
-      <!-- role below -->
-      <div class="role-wrap">
-        <div class="role-line"></div>
-        <div class="role" data-slot="role">AI Education Director, AIS</div>
-      </div>
-
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0;background:0 0}#t2-lt-lens{position:absolute;inset:0;width:1920px;height:1080px;background:0 0;overflow:hidden;font-family:var(--font-display)}#t2-lt-lens .local-bloom{position:absolute;left:40px;bottom:90px;width:680px;height:220px;border-radius:50%;background:radial-gradient(ellipse at 38% 75%,rgba(var(--accent-rgb),.22) 0,rgba(var(--accent-rgb),.06) 55%,transparent 80%);filter:blur(50px);pointer-events:none;z-index:1}#t2-lt-lens .name-zone{position:absolute;left:80px;bottom:148px;z-index:3;overflow:visible}#t2-lt-lens .name-backing{position:absolute;left:-20px;top:-10px;right:-20px;bottom:-8px;background:var(--glass-bg-dark);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border-radius:10px;border:var(--stroke) solid var(--glass-border);box-shadow:var(--glass-shadow)}#t2-lt-lens .name{position:relative;font-family:var(--font-display);font-weight:var(--wt-bold);font-size:42px;letter-spacing:var(--track-snug);color:var(--white);text-shadow:var(--textglow);line-height:1.1;z-index:2;white-space:nowrap}#t2-lt-lens .flare-track{position:absolute;left:80px;bottom:132px;width:700px;height:86px;overflow:hidden;z-index:4;pointer-events:none}#t2-lt-lens .flare-bar{position:absolute;top:0;left:-320px;width:300px;height:100%;background:linear-gradient(90deg,transparent 0,rgba(var(--accent-rgb),.08) 15%,rgba(var(--accent-rgb),.4) 35%,rgba(255,255,255,.82) 50%,rgba(var(--accent-rgb),.4) 65%,rgba(var(--accent-rgb),.08) 85%,transparent 100%);filter:blur(6px)}#t2-lt-lens .flare-hot{position:absolute;top:50%;left:-170px;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:var(--white);box-shadow:0 0 24px 8px rgba(255,255,255,.6),0 0 60px 16px rgba(var(--accent-rgb),.55)}#t2-lt-lens .role-wrap{position:absolute;left:80px;bottom:100px;z-index:2;display:flex;align-items:center;gap:12px}#t2-lt-lens .role-line{width:36px;height:1.5px;background:linear-gradient(90deg,var(--accent),transparent);box-shadow:0 0 8px rgba(var(--accent-rgb),.55)}#t2-lt-lens .role{font-family:var(--font-body);font-weight:var(--wt-med);font-size:22px;letter-spacing:.01em;color:var(--text-dim);line-height:1.3}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t2-lt-lens" data-composition-id="t2-lt-lens" data-start="0" data-width="1920" data-height="1080"> <div class="local-bloom"></div> <div class="name-zone"> <div class="name-backing"></div> <div class="name" data-slot="name">Kallaway Osei</div> </div> <div class="flare-track"> <div class="flare-bar" id="lens-bar"></div> <div class="flare-hot" id="lens-hot"></div> </div> <div class="role-wrap"> <div class="role-line"></div> <div class="role" data-slot="role">AI Education Director, AIS</div> </div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       const C = "#t2-lt-lens";
@@ -237,7 +73,45 @@
 
       tl.set({}, {}, 7);
 
-      window.__timelines["t2-lt-lens"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t2-lt-lens"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

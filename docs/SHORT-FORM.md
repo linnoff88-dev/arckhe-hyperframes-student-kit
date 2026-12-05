@@ -40,8 +40,8 @@ node scripts/preflight.mjs video-projects/my-reel
 O primeiro validador lê `assets/plan.json`, `assets/transcript.json` e
 `assets/edit-decisions.json`. O segundo lê o plano e, para imagens em movimento,
 `assets/footage-ledger.json`, verifica hashes e confirma que os arquivos referenciados existem.
-Siga o [esquema do plano](../.claude/skills/short-form-edit/references/plan-schema.md).
-Use a [planilha de referência](../.claude/skills/short-form-edit/references/reference-analysis.md)
+Siga o [esquema do plano](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/).
+Use a [planilha de referência](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/)
 ao analisar um vídeo de referência fornecido.
 
 Experimente a fixture sintética sem gravaçêo nem chave de API:

@@ -159,7 +159,7 @@ de los Shorts de mayo. [Notas de migración y compatibilidad](docs/MIGRATION.md)
 | Biblioteca de cards y tokens de diseño | [Guía de la biblioteca](style-library/GUIDE.md) |
 | Metadatos buscables de los cards | [registry.json](style-library/registry.json) |
 | Plantillas de escena completa | [Guía de plantillas](style-templates/README.md) |
-| Configuración y espejado de Codex | [.codex/README.md](.codex/README.md) |
+| Configuración y espejado de Codex | [https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/) |
 | Verificaciones de release y límites | [Verificación](docs/VERIFICATION.md) (en portugués) |
 | Recursos de terceros | [Avisos](THIRD_PARTY_NOTICES.md) |
 

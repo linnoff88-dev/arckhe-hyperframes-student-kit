@@ -159,7 +159,7 @@ from the May Shorts. [Migration and compatibility notes](docs/MIGRATION.md) (in 
 | Card library and design tokens | [Library guide](style-library/GUIDE.md) |
 | Searchable card metadata | [registry.json](style-library/registry.json) |
 | Full-scene templates | [Templates guide](style-templates/README.md) |
-| Codex setup and mirroring | [.codex/README.md](.codex/README.md) |
+| Codex setup and mirroring | [https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/) |
 | Release checks and limits | [Verification](docs/VERIFICATION.md) (in Portuguese) |
 | Third-party resources | [Notices](THIRD_PARTY_NOTICES.md) |
 

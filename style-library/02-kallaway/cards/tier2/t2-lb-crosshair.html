@@ -1,210 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier2 · label · CROSSHAIR
-  A precision targeting crosshair (four lines + small tick marks) draws in around
-  an implied target point on the right side. A term/value readout chip floats
-  just outside the crosshair; the detail strip glides in below.
-  Slots: term (~24 chars), detail (~70 chars).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; background: transparent; }
-
-      #t2-lb-cross {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: transparent; overflow: hidden;
-        font-family: var(--font-display);
-      }
-
-      /* Local glow at target */
-      #t2-lb-cross .local-glow {
-        position: absolute; right: 200px; top: 330px;
-        width: 420px; height: 420px; border-radius: 50%;
-        background: radial-gradient(ellipse at 50% 50%,
-          rgba(var(--accent-rgb), 0.26) 0%,
-          rgba(var(--accent-rgb), 0.08) 52%,
-          transparent 78%);
-        filter: blur(55px);
-        pointer-events: none;
-      }
-
-      /* Crosshair SVG — anchored right */
-      #t2-lb-cross .xhair-svg {
-        position: absolute; right: 180px; top: 330px;
-        width: 240px; height: 240px;
-        overflow: visible;
-      }
-
-      /* Crosshair lines */
-      #t2-lb-cross .xh-line {
-        stroke: var(--accent);
-        stroke-width: 1.5px;
-        stroke-linecap: round;
-        filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.80))
-                drop-shadow(0 0 14px rgba(var(--accent-rgb), 0.38));
-      }
-
-      /* Gap in center for center-circle effect */
-      #t2-lb-cross .xh-outer-ring {
-        fill: none;
-        stroke: rgba(var(--accent-rgb), 0.42);
-        stroke-width: 1.5px;
-        stroke-dasharray: 8 6;
-        filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.50));
-      }
-
-      /* Center dot */
-      #t2-lb-cross .xh-center {
-        fill: var(--accent);
-        filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.90));
-      }
-
-      /* Small inner circle */
-      #t2-lb-cross .xh-inner-ring {
-        fill: none;
-        stroke: var(--accent);
-        stroke-width: 1.5px;
-        filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.85));
-      }
-
-      /* Corner tick marks */
-      #t2-lb-cross .xh-tick {
-        stroke: rgba(var(--accent-rgb), 0.60);
-        stroke-width: 1.5px;
-        stroke-linecap: round;
-      }
-
-      /* Readout chip — floats top-left of the crosshair */
-      #t2-lb-cross .readout-chip {
-        position: absolute; right: 430px; top: 348px;
-        padding: 6px 16px;
-        background: var(--glass-bg-dark);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        border: 1.5px solid rgba(var(--accent-rgb), 0.48);
-        border-radius: var(--radius-sm);
-        box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.28),
-                    inset 0 1px 0 rgba(255,255,255,0.14),
-                    var(--glass-shadow);
-        display: flex; align-items: center; gap: 10px;
-        white-space: nowrap;
-      }
-
-      #t2-lb-cross .chip-label {
-        font-family: var(--font-mono); font-weight: var(--wt-reg);
-        font-size: 13px; letter-spacing: var(--track-wide);
-        color: var(--accent); text-transform: uppercase;
-        text-shadow: var(--textglow-accent);
-      }
-
-      #t2-lb-cross .chip-value {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: 24px; letter-spacing: var(--track-snug);
-        color: var(--white); text-shadow: var(--textglow);
-      }
-
-      /* Detail strip below crosshair */
-      #t2-lb-cross .detail-wrap {
-        position: absolute; right: 130px; top: 592px;
-        padding: 8px 18px 8px 16px;
-        background: var(--glass-bg-dark);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        border: 1.5px solid var(--glass-border);
-        border-radius: var(--radius-sm);
-        box-shadow: var(--glass-shadow);
-        max-width: 460px;
-      }
-
-      #t2-lb-cross .detail-text {
-        font-family: var(--font-body); font-weight: var(--wt-reg);
-        font-size: 22px; line-height: 1.45;
-        color: var(--text-dim);
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t2-lb-cross" data-composition-id="t2-lb-cross" data-start="0" data-width="1920" data-height="1080">
-
-      <div class="local-glow"></div>
-
-      <!-- Crosshair SVG: center at 120,120 in 240×240 viewBox -->
-      <svg class="xhair-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
-        <!-- Outer dashed ring -->
-        <circle class="xh-outer-ring" cx="120" cy="120" r="100" />
-        <!-- Inner ring -->
-        <circle id="t2-lb-cross-inner" class="xh-inner-ring" cx="120" cy="120" r="24" />
-        <!-- Crosshair lines — gap in center (20px gap each side) -->
-        <!-- Top line -->
-        <line id="t2-lb-cross-t" class="xh-line" x1="120" y1="8"  x2="120" y2="95" />
-        <!-- Bottom line -->
-        <line id="t2-lb-cross-b" class="xh-line" x1="120" y1="145" x2="120" y2="232" />
-        <!-- Left line -->
-        <line id="t2-lb-cross-l" class="xh-line" x1="8"   y1="120" x2="95"  y2="120" />
-        <!-- Right line -->
-        <line id="t2-lb-cross-r" class="xh-line" x1="145" y1="120" x2="232" y2="120" />
-        <!-- Corner ticks (outer edge marks) -->
-        <line class="xh-tick" x1="50"  y1="50"  x2="62"  y2="50"  />
-        <line class="xh-tick" x1="50"  y1="50"  x2="50"  y2="62"  />
-        <line class="xh-tick" x1="190" y1="50"  x2="178" y2="50"  />
-        <line class="xh-tick" x1="190" y1="50"  x2="190" y2="62"  />
-        <line class="xh-tick" x1="50"  y1="190" x2="62"  y2="190" />
-        <line class="xh-tick" x1="50"  y1="190" x2="50"  y2="178" />
-        <line class="xh-tick" x1="190" y1="190" x2="178" y2="190" />
-        <line class="xh-tick" x1="190" y1="190" x2="190" y2="178" />
-        <!-- Center dot -->
-        <circle class="xh-center" cx="120" cy="120" r="4" />
-      </svg>
-
-      <!-- Readout chip -->
-      <div class="readout-chip">
-        <span class="chip-label">TGT</span>
-        <span class="chip-value" data-slot="term">Token Budget</span>
-      </div>
-
-      <!-- Detail strip -->
-      <div class="detail-wrap">
-        <div class="detail-text" data-slot="detail">Maximum tokens the model can process in a single forward pass — cost and speed tradeoff.</div>
-      </div>
-
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0;background:0 0}#t2-lb-cross{position:absolute;inset:0;width:1920px;height:1080px;background:0 0;overflow:hidden;font-family:var(--font-display)}#t2-lb-cross .local-glow{position:absolute;right:200px;top:330px;width:420px;height:420px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(var(--accent-rgb),.26) 0,rgba(var(--accent-rgb),.08) 52%,transparent 78%);filter:blur(55px);pointer-events:none}#t2-lb-cross .xhair-svg{position:absolute;right:180px;top:330px;width:240px;height:240px;overflow:visible}#t2-lb-cross .xh-line{stroke:var(--accent);stroke-width:1.5px;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(var(--accent-rgb), .8)) drop-shadow(0 0 14px rgba(var(--accent-rgb), .38))}#t2-lb-cross .xh-outer-ring{fill:none;stroke:rgba(var(--accent-rgb),0.42);stroke-width:1.5px;stroke-dasharray:8 6;filter:drop-shadow(0 0 5px rgba(var(--accent-rgb), .5))}#t2-lb-cross .xh-center{fill:var(--accent);filter:drop-shadow(0 0 10px rgba(var(--accent-rgb), .9))}#t2-lb-cross .xh-inner-ring{fill:none;stroke:var(--accent);stroke-width:1.5px;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb), .85))}#t2-lb-cross .xh-tick{stroke:rgba(var(--accent-rgb),0.60);stroke-width:1.5px;stroke-linecap:round}#t2-lb-cross .readout-chip{position:absolute;right:430px;top:348px;padding:6px 16px;background:var(--glass-bg-dark);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1.5px solid rgba(var(--accent-rgb),.48);border-radius:var(--radius-sm);box-shadow:0 0 16px rgba(var(--accent-rgb),.28),inset 0 1px 0 rgba(255,255,255,.14),var(--glass-shadow);display:flex;align-items:center;gap:10px;white-space:nowrap}#t2-lb-cross .chip-label{font-family:var(--font-mono);font-weight:var(--wt-reg);font-size:13px;letter-spacing:var(--track-wide);color:var(--accent);text-transform:uppercase;text-shadow:var(--textglow-accent)}#t2-lb-cross .chip-value{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:24px;letter-spacing:var(--track-snug);color:var(--white);text-shadow:var(--textglow)}#t2-lb-cross .detail-wrap{position:absolute;right:130px;top:592px;padding:8px 18px 8px 16px;background:var(--glass-bg-dark);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1.5px solid var(--glass-border);border-radius:var(--radius-sm);box-shadow:var(--glass-shadow);max-width:460px}#t2-lb-cross .detail-text{font-family:var(--font-body);font-weight:var(--wt-reg);font-size:22px;line-height:1.45;color:var(--text-dim)}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t2-lb-cross" data-composition-id="t2-lb-cross" data-start="0" data-width="1920" data-height="1080"> <div class="local-glow"></div> <svg class="xhair-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"> <circle class="xh-outer-ring" cx="120" cy="120" r="100"/> <circle id="t2-lb-cross-inner" class="xh-inner-ring" cx="120" cy="120" r="24"/> <line id="t2-lb-cross-t" class="xh-line" x1="120" y1="8" x2="120" y2="95"/> <line id="t2-lb-cross-b" class="xh-line" x1="120" y1="145" x2="120" y2="232"/> <line id="t2-lb-cross-l" class="xh-line" x1="8" y1="120" x2="95" y2="120"/> <line id="t2-lb-cross-r" class="xh-line" x1="145" y1="120" x2="232" y2="120"/> <line class="xh-tick" x1="50" y1="50" x2="62" y2="50"/> <line class="xh-tick" x1="50" y1="50" x2="50" y2="62"/> <line class="xh-tick" x1="190" y1="50" x2="178" y2="50"/> <line class="xh-tick" x1="190" y1="50" x2="190" y2="62"/> <line class="xh-tick" x1="50" y1="190" x2="62" y2="190"/> <line class="xh-tick" x1="50" y1="190" x2="50" y2="178"/> <line class="xh-tick" x1="190" y1="190" x2="178" y2="190"/> <line class="xh-tick" x1="190" y1="190" x2="190" y2="178"/> <circle class="xh-center" cx="120" cy="120" r="4"/> </svg> <div class="readout-chip"> <span class="chip-label">TGT</span> <span class="chip-value" data-slot="term">Token Budget</span> </div> <div class="detail-wrap"> <div class="detail-text" data-slot="detail">Maximum tokens the model can process in a single forward pass — cost and speed tradeoff.</div> </div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       const COMP = "#t2-lb-cross";
@@ -267,7 +92,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t2-lb-cross"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t2-lb-cross"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

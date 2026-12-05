@@ -35,7 +35,7 @@ this test. Treat the answer as editorial judgment until audience data exists.
    transitions. Review its sound when an audio-capable review surface is available.
    Save `REFERENCE-ANALYSIS.md` with timestamped observations, inferred principles,
    and explicit limits. Do not imply you heard audio based on waveform analysis.
-   Read [reference-analysis.md](references/reference-analysis.md) for the reusable
+   Read [reference-analysis.md](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/) for the reusable
    worksheet and analysis questions. Borrow editorial mechanisms, not branded copy.
 4. Before locking the concept, inspect the supplied footage, brand assets, and
    relevant source demos. Save an asset shortlist with exact usable intervals,
@@ -62,7 +62,7 @@ the reel or contact anyone without explicit authorization.
 Write `DESIGN.md` and a beat plan before HTML. Identify the hook, open loop,
 escalation, evidence, payoff, and CTA. Give every shot a reason to exist.
 
-Read [curiosity-and-entertainment.md](references/curiosity-and-entertainment.md).
+Read [curiosity-and-entertainment.md](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/).
 Create `OPEN-LOOPS.json` with each honest viewer question, planted object,
 setup time, reminders or partial answers, closure time, and the spoken evidence
 that earns the closure. Default to one main loop and at most one secondary loop
@@ -142,7 +142,7 @@ a distinct opening-hook gate in the verification report.
   word onsets; keyword emphasis must preserve the speaker's wording.
 
 For a minimal, Apple-style brief, read
-[premium-motion-and-footage.md](references/premium-motion-and-footage.md).
+[premium-motion-and-footage.md](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/).
 Use restrained type, negative space, real object depth, directional light, and
 soft contact shadows. Minimal composition can still have rich, purposeful motion
 and sound. Do not mistake a small object on a blank slide for premium design.
@@ -286,7 +286,7 @@ human reactions where they support the story.
 
 ## Gates before delivery
 
-Use [quality-gates.md](references/quality-gates.md). The plan validator catches
+Use [quality-gates.md](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/). The plan validator catches
 structural defects but cannot certify taste, motion, or the audio listening pass:
 
 ```powershell
@@ -295,7 +295,7 @@ node .agents/skills/short-form-edit/scripts/validate-footage.mjs video-projects/
 ```
 
 It reads `assets/plan.json`, `assets/transcript.json`, and
-`assets/edit-decisions.json`. See [plan-schema.md](references/plan-schema.md).
+`assets/edit-decisions.json`. See [plan-schema.md](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/).
 For another implementation, export that schema or adapt the validator explicitly;
 never silently skip checks because the schema differs.
 

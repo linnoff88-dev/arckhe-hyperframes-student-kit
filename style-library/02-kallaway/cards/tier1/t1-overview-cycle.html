@@ -1,287 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · overview · CYCLE
-  Full-screen takeover. A circular cycle diagram: 4 glass stage nodes positioned
-  around a ring (N / E / S / W), joined by clean curved SVG arc connectors with
-  chevron flow markers that draw in. Title glides first; ring draws in; then nodes
-  spring on one by one; connectors draw between them; labels fade in.
-  Slots: title, s1_label, s1_body, s2_label, s2_body, s3_label, s3_body, s4_label, s4_body.
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-ov-cycle {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-display); overflow: hidden;
-      }
-
-      #t1-ov-cycle .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      #t1-ov-cycle .grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size); opacity: 0.45;
-        -webkit-mask-image: radial-gradient(120% 100% at 50% 55%, #000 28%, transparent 80%);
-                mask-image: radial-gradient(120% 100% at 50% 55%, #000 28%, transparent 80%);
-      }
-
-      /* Title */
-      #t1-ov-cycle .title-row {
-        position: absolute; left: 0; right: 0; top: 60px; text-align: center; z-index: 5;
-      }
-      #t1-ov-cycle .title {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: var(--size-title); letter-spacing: var(--track-snug); line-height: 1.06;
-        color: var(--white); text-shadow: var(--textglow);
-        max-width: 1400px; margin: 0 auto;
-      }
-      #t1-ov-cycle .title em {
-        font-style: normal; color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* SVG layer — full canvas, holds ring + connectors + chevrons */
-      #t1-ov-cycle .diagram-svg {
-        position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3;
-        pointer-events: none; overflow: visible;
-      }
-
-      /* Ring track (dashed background guide) */
-      .ring-track {
-        fill: none;
-        stroke: rgba(var(--accent-rgb), 0.14);
-        stroke-width: 1.5;
-        stroke-dasharray: 4 8;
-      }
-      /* Connector arc segments — draw via stroke-dashoffset */
-      .cycle-arc {
-        fill: none;
-        stroke: rgba(var(--accent-rgb), 0.55);
-        stroke-width: 2;
-        stroke-linecap: round;
-      }
-      /* Chevron arrows on connector midpoints */
-      .cycle-chev {
-        fill: none;
-        stroke: rgba(var(--accent-rgb), 0.85);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      /* Glass stage nodes — absolutely positioned over the SVG */
-      #t1-ov-cycle .node-wrap {
-        position: absolute; z-index: 5;
-        transform: translate(-50%, -50%);
-      }
-      #t1-ov-cycle .node {
-        background: var(--glass-bg-dark);
-        border: var(--stroke) solid rgba(var(--accent-rgb), 0.35);
-        border-radius: var(--radius);
-        box-shadow: var(--glass-shadow), 0 0 40px rgba(var(--accent-rgb), 0.12);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        padding: 28px 32px 26px;
-        min-width: 230px; text-align: center;
-        position: relative; overflow: hidden;
-      }
-      #t1-ov-cycle .node::before {
-        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, var(--glass-hi) 30%, var(--glass-hi) 70%, transparent);
-      }
-      /* Number badge inside node */
-      #t1-ov-cycle .node-num {
-        font-family: var(--font-mono); font-weight: var(--wt-bold);
-        font-size: 18px; color: var(--accent);
-        text-shadow: var(--textglow-accent);
-        letter-spacing: 0.12em; margin-bottom: 10px;
-      }
-      #t1-ov-cycle .node-label {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: 34px; letter-spacing: var(--track-snug); line-height: 1.15;
-        color: var(--white); text-shadow: var(--textglow);
-        margin-bottom: 10px;
-      }
-      #t1-ov-cycle .node-body {
-        font-family: var(--font-body); font-weight: var(--wt-reg);
-        font-size: 22px; line-height: 1.5;
-        color: var(--text-dim);
-      }
-
-      /* Center hub dot */
-      #t1-ov-cycle .hub {
-        position: absolute; left: 960px; top: 590px;
-        transform: translate(-50%, -50%);
-        width: 44px; height: 44px; border-radius: 50%;
-        background: rgba(var(--accent-rgb), 0.12);
-        border: 1.5px solid rgba(var(--accent-rgb), 0.55);
-        box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.40);
-        z-index: 4;
-      }
-
-      #t1-ov-cycle .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 6;
-        background: var(--vignette);
-      }
-      #t1-ov-cycle .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 7;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <!--
-      Diagram geometry (all values in SVG/px at 1920×1080):
-      Center:    cx=960, cy=590
-      Ring R:    310  (radius from center to node center)
-      Node positions (angle 0=top, clockwise):
-        N  (top):    960, 280   — angle 270°
-        E  (right):  1270, 590  — angle 0°
-        S  (bottom): 960, 900   — angle 90°
-        W  (left):   650, 590   — angle 180°
-    -->
-    <div id="t1-ov-cycle" data-composition-id="t1-ov-cycle" data-start="0" data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="grid"></div>
-
-      <div class="title-row">
-        <div class="title" data-slot="title">The <em>Four-Stage</em> Cycle</div>
-      </div>
-
-      <!-- SVG: ring track + arcs + chevrons -->
-      <svg class="diagram-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <filter id="cy-glow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3" result="b"/>
-            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-
-        <!-- Dashed guide ring -->
-        <circle class="ring-track" id="cy-ring" cx="960" cy="590" r="310"/>
-
-        <!--
-          Four arc connectors (clockwise from top, each covers ~80° of the 310-r circle
-          leaving ~10° gap on each side of the node).
-          Arc path: large-arc=0, sweep=1 (clockwise).
-          Circumference of r=310: 2π·310 ≈ 1947.8. Each arc ~80°/360° → ~431.5.
-          We set stroke-dasharray=432 and animate dashoffset 432→0.
-        -->
-        <!-- Arc N→E  (from ~350° to ~80°) -->
-        <path class="cycle-arc" id="cy-arc-ne" filter="url(#cy-glow)"
-          d="M 1018 301 A 310 310 0 0 1 1249 649"
-          stroke-dasharray="432" stroke-dashoffset="432"/>
-        <!-- Chevron on arc N→E midpoint (~45°, r=310 from center 960,590):
-             midX = 960 + 310*cos(45°) = 960+219=1179,  midY = 590 - 310*sin(45°) = 590-219=371 -->
-        <polyline class="cycle-chev" id="cy-chev-ne" filter="url(#cy-glow)"
-          points="1165,380 1179,367 1193,380" opacity="0"/>
-
-        <!-- Arc E→S  (~80° to ~170°) -->
-        <path class="cycle-arc" id="cy-arc-es" filter="url(#cy-glow)"
-          d="M 1249 649 A 310 310 0 0 1 902 895"
-          stroke-dasharray="432" stroke-dashoffset="432"/>
-        <!-- Chevron midpoint ~125° -->
-        <polyline class="cycle-chev" id="cy-chev-es" filter="url(#cy-glow)"
-          points="1140,817 1127,831 1114,817" opacity="0"/>
-
-        <!-- Arc S→W  (~170° to ~260°) -->
-        <path class="cycle-arc" id="cy-arc-sw" filter="url(#cy-glow)"
-          d="M 902 895 A 310 310 0 0 1 671 531"
-          stroke-dasharray="432" stroke-dashoffset="432"/>
-        <!-- Chevron midpoint ~215° -->
-        <polyline class="cycle-chev" id="cy-chev-sw" filter="url(#cy-glow)"
-          points="752,776 738,763 752,749" opacity="0"/>
-
-        <!-- Arc W→N  (~260° to ~350°) -->
-        <path class="cycle-arc" id="cy-arc-wn" filter="url(#cy-glow)"
-          d="M 671 531 A 310 310 0 0 1 1018 301"
-          stroke-dasharray="432" stroke-dashoffset="432"/>
-        <!-- Chevron midpoint ~305° -->
-        <polyline class="cycle-chev" id="cy-chev-wn" filter="url(#cy-glow)"
-          points="780,363 793,349 806,363" opacity="0"/>
-      </svg>
-
-      <!-- Center hub -->
-      <div class="hub"></div>
-
-      <!-- Node N — top, 960,280 -->
-      <div class="node-wrap" style="left:960px;top:280px;" id="cy-n1">
-        <div class="node">
-          <div class="node-num">01</div>
-          <div class="node-label" data-slot="s1_label">Discover</div>
-          <div class="node-body" data-slot="s1_body">Map the landscape and surface real user pain.</div>
-        </div>
-      </div>
-
-      <!-- Node E — right, 1270,590 -->
-      <div class="node-wrap" style="left:1270px;top:590px;" id="cy-n2">
-        <div class="node">
-          <div class="node-num">02</div>
-          <div class="node-label" data-slot="s2_label">Design</div>
-          <div class="node-body" data-slot="s2_body">Shape solutions before a single pixel is built.</div>
-        </div>
-      </div>
-
-      <!-- Node S — bottom, 960,900 -->
-      <div class="node-wrap" style="left:960px;top:900px;" id="cy-n3">
-        <div class="node">
-          <div class="node-num">03</div>
-          <div class="node-label" data-slot="s3_label">Deliver</div>
-          <div class="node-body" data-slot="s3_body">Ship, measure, and iterate quickly.</div>
-        </div>
-      </div>
-
-      <!-- Node W — left, 650,590 -->
-      <div class="node-wrap" style="left:650px;top:590px;" id="cy-n4">
-        <div class="node">
-          <div class="node-num">04</div>
-          <div class="node-label" data-slot="s4_label">Learn</div>
-          <div class="node-body" data-slot="s4_body">Feed real data back to the next discovery loop.</div>
-        </div>
-      </div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-ov-cycle{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-display);overflow:hidden}#t1-ov-cycle .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-ov-cycle .grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.45;-webkit-mask-image:radial-gradient(120% 100% at 50% 55%,#000 28%,transparent 80%);mask-image:radial-gradient(120% 100% at 50% 55%,#000 28%,transparent 80%)}#t1-ov-cycle .title-row{position:absolute;left:0;right:0;top:60px;text-align:center;z-index:5}#t1-ov-cycle .title{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:var(--size-title);letter-spacing:var(--track-snug);line-height:1.06;color:var(--white);text-shadow:var(--textglow);max-width:1400px;margin:0 auto}#t1-ov-cycle .title em{font-style:normal;color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-cycle .diagram-svg{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3;pointer-events:none;overflow:visible}.ring-track{fill:none;stroke:rgba(var(--accent-rgb),0.14);stroke-width:1.5;stroke-dasharray:4 8}.cycle-arc{fill:none;stroke:rgba(var(--accent-rgb),0.55);stroke-width:2;stroke-linecap:round}.cycle-chev{fill:none;stroke:rgba(var(--accent-rgb),0.85);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#t1-ov-cycle .node-wrap{position:absolute;z-index:5;transform:translate(-50%,-50%)}#t1-ov-cycle .node{background:var(--glass-bg-dark);border:var(--stroke) solid rgba(var(--accent-rgb),.35);border-radius:var(--radius);box-shadow:var(--glass-shadow),0 0 40px rgba(var(--accent-rgb),.12);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);padding:28px 32px 26px;min-width:230px;text-align:center;position:relative;overflow:hidden}#t1-ov-cycle .node::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-hi) 30%,var(--glass-hi) 70%,transparent)}#t1-ov-cycle .node-num{font-family:var(--font-mono);font-weight:var(--wt-bold);font-size:18px;color:var(--accent);text-shadow:var(--textglow-accent);letter-spacing:.12em;margin-bottom:10px}#t1-ov-cycle .node-label{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:34px;letter-spacing:var(--track-snug);line-height:1.15;color:var(--white);text-shadow:var(--textglow);margin-bottom:10px}#t1-ov-cycle .node-body{font-family:var(--font-body);font-weight:var(--wt-reg);font-size:22px;line-height:1.5;color:var(--text-dim)}#t1-ov-cycle .hub{position:absolute;left:960px;top:590px;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(var(--accent-rgb),.12);border:1.5px solid rgba(var(--accent-rgb),.55);box-shadow:0 0 28px rgba(var(--accent-rgb),.4);z-index:4}#t1-ov-cycle .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--vignette)}#t1-ov-cycle .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:7}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-ov-cycle" data-composition-id="t1-ov-cycle" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="grid"></div> <div class="title-row"> <div class="title" data-slot="title">The <em>Four-Stage</em> Cycle</div> </div> <svg class="diagram-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"> <defs> <filter id="cy-glow" x="-40%" y="-40%" width="180%" height="180%"> <feGaussianBlur stdDeviation="3" result="b"/> <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge> </filter> </defs> <circle class="ring-track" id="cy-ring" cx="960" cy="590" r="310"/> <path class="cycle-arc" id="cy-arc-ne" filter="url(#cy-glow)" d="M 1018 301 A 310 310 0 0 1 1249 649" stroke-dasharray="432" stroke-dashoffset="432"/> <polyline class="cycle-chev" id="cy-chev-ne" filter="url(#cy-glow)" points="1165,380 1179,367 1193,380" opacity="0"/> <path class="cycle-arc" id="cy-arc-es" filter="url(#cy-glow)" d="M 1249 649 A 310 310 0 0 1 902 895" stroke-dasharray="432" stroke-dashoffset="432"/> <polyline class="cycle-chev" id="cy-chev-es" filter="url(#cy-glow)" points="1140,817 1127,831 1114,817" opacity="0"/> <path class="cycle-arc" id="cy-arc-sw" filter="url(#cy-glow)" d="M 902 895 A 310 310 0 0 1 671 531" stroke-dasharray="432" stroke-dashoffset="432"/> <polyline class="cycle-chev" id="cy-chev-sw" filter="url(#cy-glow)" points="752,776 738,763 752,749" opacity="0"/> <path class="cycle-arc" id="cy-arc-wn" filter="url(#cy-glow)" d="M 671 531 A 310 310 0 0 1 1018 301" stroke-dasharray="432" stroke-dashoffset="432"/> <polyline class="cycle-chev" id="cy-chev-wn" filter="url(#cy-glow)" points="780,363 793,349 806,363" opacity="0"/> </svg> <div class="hub"></div> <div class="node-wrap" style="left:960px;top:280px" id="cy-n1"> <div class="node"> <div class="node-num">01</div> <div class="node-label" data-slot="s1_label">Discover</div> <div class="node-body" data-slot="s1_body">Map the landscape and surface real user pain.</div> </div> </div> <div class="node-wrap" style="left:1270px;top:590px" id="cy-n2"> <div class="node"> <div class="node-num">02</div> <div class="node-label" data-slot="s2_label">Design</div> <div class="node-body" data-slot="s2_body">Shape solutions before a single pixel is built.</div> </div> </div> <div class="node-wrap" style="left:960px;top:900px" id="cy-n3"> <div class="node"> <div class="node-num">03</div> <div class="node-label" data-slot="s3_label">Deliver</div> <div class="node-body" data-slot="s3_body">Ship, measure, and iterate quickly.</div> </div> </div> <div class="node-wrap" style="left:650px;top:590px" id="cy-n4"> <div class="node"> <div class="node-num">04</div> <div class="node-label" data-slot="s4_label">Learn</div> <div class="node-body" data-slot="s4_body">Feed real data back to the next discovery loop.</div> </div> </div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       /* grain flicker — finite */
@@ -336,7 +84,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t1-ov-cycle"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-ov-cycle"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

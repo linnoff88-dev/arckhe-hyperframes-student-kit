@@ -146,7 +146,7 @@ assistente para conferir primeiro quais conectores ou clientes de API estêo dis
 
 ## Configure só o que você usa
 
-`npm run setup` cria o `.env` a partir do [`.env.example`](../.env.example) se ele nêo
+`npm run setup` cria o `.env` a partir do [`.env.example`](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/) se ele nêo
 existir. Deixe as entradas nêo usadas em branco. Arquivos `.env` existentes sêo
 preservados, entêo adicione você mesmo as entradas novas que precisar. O helper da
 ElevenLabs carrega o `.env` da raiz; outros provedores precisam do próprio cliente ou

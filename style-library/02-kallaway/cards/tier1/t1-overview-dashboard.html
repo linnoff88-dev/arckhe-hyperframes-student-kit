@@ -1,293 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · overview · DASHBOARD
-  Mixed-widget dashboard. Four glass tiles in a 2x2 layout: big number (counts up),
-  mini-bar chart, mini ring, sparkline. Each labeled. Aurora bloom, glassmorphism,
-  staggered spring build-in, finite glow pulses.
-  Slots: title, w1-label, w1-value, w2-label, w3-label, w3-pct, w4-label.
-  Knobs: data-val on #dash-w1-num (big number, default 2847),
-         data-bars on #dash-w2-bars (comma-separated heights 0-100, default "42,68,55,80,61,90,73"),
-         data-pct on #dash-w3-ring (ring fill, default 74),
-         data-points on #dash-w4-spark (comma-sep y-values 0-100, default "30,45,38,60,52,71,65,80,70,88").
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-ov-dash {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-display); overflow: hidden;
-      }
-
-      #t1-ov-dash .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      #t1-ov-dash .bloom-corner {
-        position: absolute; inset: 0; background: var(--bloom-corner); z-index: 1;
-      }
-      #t1-ov-dash .dot-grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size); opacity: 0.45;
-        -webkit-mask-image: radial-gradient(115% 100% at 50% 60%, #000 30%, transparent 78%);
-                mask-image: radial-gradient(115% 100% at 50% 60%, #000 30%, transparent 78%);
-      }
-
-      /* Title */
-      #t1-ov-dash .title-row {
-        position: absolute; left: 0; right: 0; top: 72px;
-        text-align: center; z-index: 4;
-      }
-      #t1-ov-dash .title {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: var(--size-title); letter-spacing: var(--track-snug); line-height: 1.06;
-        color: var(--white); text-shadow: var(--textglow);
-        max-width: 1400px; margin: 0 auto;
-      }
-      #t1-ov-dash .title em {
-        font-style: normal; color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* 2x2 tile grid */
-      #t1-ov-dash .tiles {
-        position: absolute; left: 140px; right: 140px; top: 230px; bottom: 72px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: 1fr 1fr;
-        gap: 28px; z-index: 4;
-      }
-
-      /* Base glass tile */
-      #t1-ov-dash .tile {
-        background: var(--glass-bg-dark);
-        border: var(--stroke) solid var(--glass-border);
-        border-radius: var(--radius);
-        box-shadow: var(--glass-shadow);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        padding: 44px 52px 40px;
-        position: relative; overflow: hidden;
-        display: flex; flex-direction: column;
-      }
-      #t1-ov-dash .tile::before {
-        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, var(--glass-hi) 20%, var(--glass-hi) 80%, transparent);
-      }
-
-      /* Tile label */
-      #t1-ov-dash .tile-label {
-        font-family: var(--font-mono); font-size: var(--size-label);
-        font-weight: var(--wt-bold); letter-spacing: var(--track-wide);
-        text-transform: uppercase; color: var(--accent);
-        text-shadow: var(--textglow-accent); margin-bottom: 28px;
-      }
-
-      /* W1 — big number */
-      #t1-ov-dash .w1-num {
-        font-family: var(--font-display); font-weight: var(--wt-black);
-        font-size: 160px; line-height: 1; letter-spacing: var(--track-tight);
-        background: linear-gradient(150deg, #ffffff 20%, rgba(var(--accent-rgb), 0.80) 85%);
-        -webkit-background-clip: text; background-clip: text;
-        -webkit-text-fill-color: transparent; text-fill-color: transparent;
-        filter: drop-shadow(0 0 28px rgba(var(--accent-rgb), 0.50));
-        margin-top: auto; line-height: 0.95;
-      }
-      #t1-ov-dash .w1-unit {
-        font-family: var(--font-body); font-size: var(--size-body);
-        font-weight: var(--wt-med); color: var(--text-dim);
-        margin-top: 12px;
-      }
-
-      /* W2 — mini bar chart */
-      #t1-ov-dash .bar-chart {
-        display: flex; align-items: flex-end; gap: 10px;
-        height: 160px; margin-top: auto;
-      }
-      #t1-ov-dash .bar-wrap {
-        flex: 1; display: flex; flex-direction: column;
-        align-items: center; justify-content: flex-end;
-        height: 100%;
-      }
-      #t1-ov-dash .bar {
-        width: 100%; border-radius: 6px 6px 3px 3px;
-        background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.90) 0%, rgba(var(--accent-rgb), 0.30) 100%);
-        box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.35);
-        transform-origin: bottom center;
-      }
-
-      /* W3 — mini ring */
-      #t1-ov-dash .ring-wrap {
-        display: flex; align-items: center; gap: 36px;
-        margin-top: auto;
-      }
-      #t1-ov-dash .mini-ring-container {
-        position: relative; width: 160px; height: 160px; flex-shrink: 0;
-        display: flex; align-items: center; justify-content: center;
-      }
-      #t1-ov-dash .mini-ring-glow {
-        position: absolute; inset: -20px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(var(--accent-rgb), 0.20) 0%, transparent 65%);
-      }
-      #t1-ov-dash .mini-ring-svg { width: 160px; height: 160px; position: relative; z-index: 2; }
-      #t1-ov-dash .mini-ring-center {
-        position: absolute; inset: 0; z-index: 3;
-        display: flex; align-items: center; justify-content: center;
-      }
-      #t1-ov-dash .mini-ring-pct {
-        font-family: var(--font-display); font-weight: var(--wt-black);
-        font-size: 38px; line-height: 1; letter-spacing: var(--track-tight);
-        background: linear-gradient(150deg, #fff 10%, rgba(var(--accent-rgb), 0.85) 80%);
-        -webkit-background-clip: text; background-clip: text;
-        -webkit-text-fill-color: transparent; text-fill-color: transparent;
-      }
-      #t1-ov-dash .ring-aside {
-        display: flex; flex-direction: column; gap: 10px;
-      }
-      #t1-ov-dash .ring-aside-label {
-        font-family: var(--font-body); font-size: var(--size-body);
-        font-weight: var(--wt-med); color: var(--text-dim); line-height: 1.4;
-      }
-      #t1-ov-dash .ring-aside-label em {
-        font-style: normal; color: var(--text); text-shadow: var(--textglow);
-      }
-
-      /* W4 — sparkline */
-      #t1-ov-dash .spark-wrap {
-        margin-top: auto; display: flex; flex-direction: column; gap: 12px;
-      }
-      #t1-ov-dash .spark-svg {
-        width: 100%; height: 120px;
-        overflow: visible;
-      }
-
-      /* Vignette + grain */
-      #t1-ov-dash .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 6;
-        background: var(--vignette);
-      }
-      #t1-ov-dash .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 7;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-ov-dash" data-composition-id="t1-ov-dash" data-start="0" data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="bloom-corner"></div>
-      <div class="dot-grid"></div>
-
-      <div class="title-row">
-        <div class="title" data-slot="title">Platform <em>at a Glance</em></div>
-      </div>
-
-      <div class="tiles">
-
-        <!-- W1: Big Number -->
-        <div class="tile" id="dash-w1">
-          <div class="tile-label" data-slot="w1-label">ACTIVE LEARNERS</div>
-          <div class="w1-num" id="dash-w1-num" data-val="2847" data-slot="w1-value">0</div>
-          <div class="w1-unit">enrolled this month</div>
-        </div>
-
-        <!-- W2: Mini bar chart -->
-        <div class="tile" id="dash-w2">
-          <div class="tile-label" data-slot="w2-label">WEEKLY COMPLETIONS</div>
-          <div class="bar-chart" id="dash-w2-bars" data-bars="42,68,55,80,61,90,73">
-            <!-- bars injected by JS -->
-          </div>
-        </div>
-
-        <!-- W3: Mini ring + aside -->
-        <div class="tile" id="dash-w3">
-          <div class="tile-label" data-slot="w3-label">COMPLETION RATE</div>
-          <div class="ring-wrap">
-            <div class="mini-ring-container">
-              <div class="mini-ring-glow"></div>
-              <svg class="mini-ring-svg" id="dash-w3-ring" data-pct="74"
-                   viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="80" cy="80" r="66"
-                  stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round"/>
-                <circle id="dash-w3-arc" cx="80" cy="80" r="66"
-                  stroke="url(#dashRingGrad)" stroke-width="14" stroke-linecap="round"
-                  fill="none" transform="rotate(-90 80 80)"/>
-                <defs>
-                  <linearGradient id="dashRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#37BDF8" stop-opacity="1"/>
-                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.9"/>
-                  </linearGradient>
-                </defs>
-              </svg>
-              <div class="mini-ring-center">
-                <div class="mini-ring-pct" id="dash-w3-pct" data-slot="w3-pct">0%</div>
-              </div>
-            </div>
-            <div class="ring-aside">
-              <div class="ring-aside-label" data-slot="w3-aside">learners who start <em>finish the course</em> within 30 days</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- W4: Sparkline -->
-        <div class="tile" id="dash-w4">
-          <div class="tile-label" data-slot="w4-label">REVENUE TREND · 10W</div>
-          <div class="spark-wrap">
-            <svg class="spark-svg" id="dash-w4-spark" data-points="30,45,38,60,52,71,65,80,70,88"
-                 viewBox="0 0 700 120" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="rgba(55,189,248,0.35)"/>
-                  <stop offset="100%" stop-color="rgba(55,189,248,0.00)"/>
-                </linearGradient>
-              </defs>
-              <!-- area fill + line injected by JS -->
-            </svg>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-ov-dash{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-display);overflow:hidden}#t1-ov-dash .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-ov-dash .bloom-corner{position:absolute;inset:0;background:var(--bloom-corner);z-index:1}#t1-ov-dash .dot-grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.45;-webkit-mask-image:radial-gradient(115% 100% at 50% 60%,#000 30%,transparent 78%);mask-image:radial-gradient(115% 100% at 50% 60%,#000 30%,transparent 78%)}#t1-ov-dash .title-row{position:absolute;left:0;right:0;top:72px;text-align:center;z-index:4}#t1-ov-dash .title{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:var(--size-title);letter-spacing:var(--track-snug);line-height:1.06;color:var(--white);text-shadow:var(--textglow);max-width:1400px;margin:0 auto}#t1-ov-dash .title em{font-style:normal;color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-dash .tiles{position:absolute;left:140px;right:140px;top:230px;bottom:72px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:28px;z-index:4}#t1-ov-dash .tile{background:var(--glass-bg-dark);border:var(--stroke) solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);padding:44px 52px 40px;position:relative;overflow:hidden;display:flex;flex-direction:column}#t1-ov-dash .tile::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-hi) 20%,var(--glass-hi) 80%,transparent)}#t1-ov-dash .tile-label{font-family:var(--font-mono);font-size:var(--size-label);font-weight:var(--wt-bold);letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--accent);text-shadow:var(--textglow-accent);margin-bottom:28px}#t1-ov-dash .w1-num{font-family:var(--font-display);font-weight:var(--wt-black);font-size:160px;line-height:1;letter-spacing:var(--track-tight);background:linear-gradient(150deg,#fff 20%,rgba(var(--accent-rgb),.8) 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-fill-color:transparent;filter:drop-shadow(0 0 28px rgba(var(--accent-rgb), .5));margin-top:auto;line-height:.95}#t1-ov-dash .w1-unit{font-family:var(--font-body);font-size:var(--size-body);font-weight:var(--wt-med);color:var(--text-dim);margin-top:12px}#t1-ov-dash .bar-chart{display:flex;align-items:flex-end;gap:10px;height:160px;margin-top:auto}#t1-ov-dash .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}#t1-ov-dash .bar{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,rgba(var(--accent-rgb),.9) 0,rgba(var(--accent-rgb),.3) 100%);box-shadow:0 0 12px rgba(var(--accent-rgb),.35);transform-origin:bottom center}#t1-ov-dash .ring-wrap{display:flex;align-items:center;gap:36px;margin-top:auto}#t1-ov-dash .mini-ring-container{position:relative;width:160px;height:160px;flex-shrink:0;display:flex;align-items:center;justify-content:center}#t1-ov-dash .mini-ring-glow{position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(circle,rgba(var(--accent-rgb),.2) 0,transparent 65%)}#t1-ov-dash .mini-ring-svg{width:160px;height:160px;position:relative;z-index:2}#t1-ov-dash .mini-ring-center{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center}#t1-ov-dash .mini-ring-pct{font-family:var(--font-display);font-weight:var(--wt-black);font-size:38px;line-height:1;letter-spacing:var(--track-tight);background:linear-gradient(150deg,#fff 10%,rgba(var(--accent-rgb),.85) 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-fill-color:transparent}#t1-ov-dash .ring-aside{display:flex;flex-direction:column;gap:10px}#t1-ov-dash .ring-aside-label{font-family:var(--font-body);font-size:var(--size-body);font-weight:var(--wt-med);color:var(--text-dim);line-height:1.4}#t1-ov-dash .ring-aside-label em{font-style:normal;color:var(--text);text-shadow:var(--textglow)}#t1-ov-dash .spark-wrap{margin-top:auto;display:flex;flex-direction:column;gap:12px}#t1-ov-dash .spark-svg{width:100%;height:120px;overflow:visible}#t1-ov-dash .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--vignette)}#t1-ov-dash .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:7}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-ov-dash" data-composition-id="t1-ov-dash" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="bloom-corner"></div> <div class="dot-grid"></div> <div class="title-row"> <div class="title" data-slot="title">Platform <em>at a Glance</em></div> </div> <div class="tiles"> <div class="tile" id="dash-w1"> <div class="tile-label" data-slot="w1-label">ACTIVE LEARNERS</div> <div class="w1-num" id="dash-w1-num" data-val="2847" data-slot="w1-value">0</div> <div class="w1-unit">enrolled this month</div> </div> <div class="tile" id="dash-w2"> <div class="tile-label" data-slot="w2-label">WEEKLY COMPLETIONS</div> <div class="bar-chart" id="dash-w2-bars" data-bars="42,68,55,80,61,90,73"> </div> </div> <div class="tile" id="dash-w3"> <div class="tile-label" data-slot="w3-label">COMPLETION RATE</div> <div class="ring-wrap"> <div class="mini-ring-container"> <div class="mini-ring-glow"></div> <svg class="mini-ring-svg" id="dash-w3-ring" data-pct="74" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg"> <circle cx="80" cy="80" r="66" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round"/> <circle id="dash-w3-arc" cx="80" cy="80" r="66" stroke="url(#dashRingGrad)" stroke-width="14" stroke-linecap="round" fill="none" transform="rotate(-90 80 80)"/> <defs> <linearGradient id="dashRingGrad" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" stop-color="#37BDF8" stop-opacity="1"/> <stop offset="100%" stop-color="#ffffff" stop-opacity="0.9"/> </linearGradient> </defs> </svg> <div class="mini-ring-center"> <div class="mini-ring-pct" id="dash-w3-pct" data-slot="w3-pct">0%</div> </div> </div> <div class="ring-aside"> <div class="ring-aside-label" data-slot="w3-aside">learners who start <em>finish the course</em> within 30 days</div> </div> </div> </div> <div class="tile" id="dash-w4"> <div class="tile-label" data-slot="w4-label">REVENUE TREND · 10W</div> <div class="spark-wrap"> <svg class="spark-svg" id="dash-w4-spark" data-points="30,45,38,60,52,71,65,80,70,88" viewBox="0 0 700 120" preserveAspectRatio="none"> <defs> <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1"> <stop offset="0%" stop-color="rgba(55,189,248,0.35)"/> <stop offset="100%" stop-color="rgba(55,189,248,0.00)"/> </linearGradient> </defs> </svg> </div> </div> </div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       /* ---- build bar chart ---- */
@@ -438,7 +180,45 @@
         { y: -8, duration: 5.0, ease: "sine.inOut" }, 2.0);
 
       tl.set({}, {}, 7);
-      window.__timelines["t1-ov-dash"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-ov-dash"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

@@ -1,338 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · stat · COLUMN
-  Vertical column chart — 5 glowing bars rising (scaleY) staggered; one column
-  accent-highlighted in blue, the others in dimmer glass. Horizontal axis line.
-  Knobs: data-h (0..1) on each .col-fill element.
-  Slots: kicker (~28 chars uppercase), label (~70 chars, <em>),
-         source (~40 chars), c1_l .. c5_l (column axis labels ~12 chars each).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-st-col {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-display); overflow: hidden;
-      }
-
-      #t1-st-col .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      #t1-st-col .grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size);
-        opacity: 0.5;
-        -webkit-mask-image: radial-gradient(120% 100% at 50% 60%, #000 35%, transparent 80%);
-                mask-image: radial-gradient(120% 100% at 50% 60%, #000 35%, transparent 80%);
-      }
-
-      /* Content block */
-      #t1-st-col .content {
-        position: absolute; left: 0; right: 0; top: 0; bottom: 0;
-        display: flex; flex-direction: column; align-items: center;
-        justify-content: center; z-index: 4; gap: 0;
-      }
-
-      /* Kicker */
-      #t1-st-col .kicker {
-        font-family: var(--font-mono);
-        font-size: var(--size-label);
-        font-weight: var(--wt-bold);
-        letter-spacing: var(--track-wide);
-        text-transform: uppercase;
-        color: var(--accent);
-        text-shadow: var(--textglow-accent);
-        margin-bottom: 56px;
-      }
-
-      /* Chart area */
-      #t1-st-col .chart-wrap {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0;
-        width: 1100px;
-      }
-
-      /* Columns row */
-      #t1-st-col .columns {
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        gap: 48px;
-        height: 440px;
-        width: 100%;
-        position: relative;
-      }
-
-      /* Faint horizontal grid lines */
-      #t1-st-col .h-lines {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        pointer-events: none;
-      }
-      #t1-st-col .h-line {
-        width: 100%;
-        height: 1px;
-        background: rgba(255,255,255,0.06);
-      }
-
-      /* Single column */
-      #t1-st-col .col {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-end;
-        height: 100%;
-        flex: 1;
-        position: relative;
-      }
-
-      /* Column fill bar — grows upward via scaleY from bottom */
-      #t1-st-col .col-fill {
-        width: 100%;
-        border-radius: 8px 8px 4px 4px;
-        transform-origin: bottom center;
-        transform: scaleY(0);
-        position: relative;
-      }
-
-      /* Default column: blue glass */
-      #t1-st-col .col-fill {
-        background: linear-gradient(180deg,
-          rgba(var(--accent-rgb), 0.85) 0%,
-          rgba(var(--accent-rgb), 0.35) 100%);
-        box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.38), 0 0 36px rgba(var(--accent-rgb), 0.18);
-      }
-
-      /* Accent column (column 3 by default — the highlighted one) */
-      #t1-st-col .col.is-accent .col-fill {
-        background: linear-gradient(180deg, #ffffff 0%, var(--accent) 60%, rgba(var(--accent-rgb),0.40) 100%);
-        box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.70), 0 0 70px rgba(var(--accent-rgb), 0.38);
-      }
-
-      /* Glow cap on top of each bar */
-      #t1-st-col .col-cap {
-        position: absolute;
-        top: 0; left: 50%; transform: translate(-50%, -6px);
-        width: 20px; height: 20px; border-radius: 50%;
-        background: rgba(var(--accent-rgb), 0.9);
-        box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.9), 0 0 30px rgba(var(--accent-rgb), 0.55);
-      }
-      #t1-st-col .col.is-accent .col-cap {
-        background: #ffffff;
-        box-shadow: 0 0 16px rgba(255,255,255,0.9), 0 0 40px rgba(var(--accent-rgb), 0.70);
-      }
-
-      /* Value above bar */
-      #t1-st-col .col-val {
-        position: absolute;
-        bottom: calc(100% + 14px);
-        width: 100%; text-align: center;
-        font-family: var(--font-mono);
-        font-size: 22px;
-        font-weight: var(--wt-bold);
-        letter-spacing: 0.06em;
-        color: var(--text-dim);
-      }
-      #t1-st-col .col.is-accent .col-val {
-        color: var(--accent);
-        text-shadow: var(--textglow-accent);
-      }
-
-      /* Axis baseline */
-      #t1-st-col .axis-line {
-        width: 100%;
-        height: 2px;
-        background: rgba(255,255,255,0.14);
-        border-radius: 1px;
-        margin-top: 0;
-      }
-
-      /* Axis labels below baseline */
-      #t1-st-col .axis-labels {
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 48px;
-        width: 1100px;
-        margin-top: 16px;
-      }
-      #t1-st-col .col-label {
-        flex: 1;
-        text-align: center;
-        font-family: var(--font-mono);
-        font-size: 20px;
-        font-weight: var(--wt-bold);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-faint);
-        line-height: 1.3;
-      }
-      #t1-st-col .col.is-accent + .col-label,
-      #t1-st-col .axis-labels .accent-lbl {
-        color: var(--accent);
-      }
-
-      /* Supporting label */
-      #t1-st-col .label {
-        font-family: var(--font-body);
-        font-size: var(--size-body);
-        font-weight: var(--wt-med);
-        color: var(--text-dim);
-        text-align: center;
-        max-width: 860px;
-        line-height: 1.45;
-        margin-top: 48px;
-      }
-      #t1-st-col .label em {
-        font-style: normal; color: var(--text); text-shadow: var(--textglow);
-      }
-
-      /* Source */
-      #t1-st-col .source {
-        position: absolute; left: var(--pad); bottom: 44px;
-        font-family: var(--font-mono); font-size: var(--size-tiny);
-        font-weight: var(--wt-reg); letter-spacing: 0.12em;
-        text-transform: uppercase; color: var(--text-faint); z-index: 5;
-      }
-
-      #t1-st-col .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 6;
-        background: var(--vignette);
-      }
-      #t1-st-col .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 7;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-st-col" data-composition-id="t1-st-col" data-start="0"
-         data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="grid"></div>
-
-      <div class="content">
-        <div class="kicker" data-slot="kicker">WEEKLY ACTIVE LEARNERS</div>
-
-        <div class="chart-wrap">
-          <!-- Columns -->
-          <div class="columns">
-            <!-- Faint guide lines at 25/50/75/100% heights -->
-            <div class="h-lines">
-              <div class="h-line"></div>
-              <div class="h-line"></div>
-              <div class="h-line"></div>
-              <div class="h-line"></div>
-              <div class="h-line"></div>
-            </div>
-
-            <!-- col 1 -->
-            <div class="col">
-              <div class="col-val" id="t1-st-col-v1">0%</div>
-              <div class="col-fill" id="t1-st-col-f1" data-h="0.52" style="height:440px;">
-                <div class="col-cap"></div>
-              </div>
-            </div>
-
-            <!-- col 2 -->
-            <div class="col">
-              <div class="col-val" id="t1-st-col-v2">0%</div>
-              <div class="col-fill" id="t1-st-col-f2" data-h="0.67" style="height:440px;">
-                <div class="col-cap"></div>
-              </div>
-            </div>
-
-            <!-- col 3 — accent highlighted -->
-            <div class="col is-accent">
-              <div class="col-val" id="t1-st-col-v3">0%</div>
-              <div class="col-fill" id="t1-st-col-f3" data-h="0.91" style="height:440px;">
-                <div class="col-cap"></div>
-              </div>
-            </div>
-
-            <!-- col 4 -->
-            <div class="col">
-              <div class="col-val" id="t1-st-col-v4">0%</div>
-              <div class="col-fill" id="t1-st-col-f4" data-h="0.78" style="height:440px;">
-                <div class="col-cap"></div>
-              </div>
-            </div>
-
-            <!-- col 5 -->
-            <div class="col">
-              <div class="col-val" id="t1-st-col-v5">0%</div>
-              <div class="col-fill" id="t1-st-col-f5" data-h="0.60" style="height:440px;">
-                <div class="col-cap"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Axis baseline -->
-          <div class="axis-line"></div>
-
-          <!-- Axis labels -->
-          <div class="axis-labels">
-            <div class="col-label" data-slot="c1_l">Mon</div>
-            <div class="col-label" data-slot="c2_l">Tue</div>
-            <div class="col-label accent-lbl" data-slot="c3_l">Wed</div>
-            <div class="col-label" data-slot="c4_l">Thu</div>
-            <div class="col-label" data-slot="c5_l">Fri</div>
-          </div>
-        </div>
-
-        <div class="label" data-slot="label">mid-week <em>peak engagement</em> — Wednesday drives 91% of weekly completions</div>
-      </div>
-
-      <div class="source" data-slot="source">SOURCE · PLATFORM ANALYTICS 2026</div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-st-col{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-display);overflow:hidden}#t1-st-col .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-st-col .grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.5;-webkit-mask-image:radial-gradient(120% 100% at 50% 60%,#000 35%,transparent 80%);mask-image:radial-gradient(120% 100% at 50% 60%,#000 35%,transparent 80%)}#t1-st-col .content{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:4;gap:0}#t1-st-col .kicker{font-family:var(--font-mono);font-size:var(--size-label);font-weight:var(--wt-bold);letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--accent);text-shadow:var(--textglow-accent);margin-bottom:56px}#t1-st-col .chart-wrap{display:flex;flex-direction:column;align-items:center;gap:0;width:1100px}#t1-st-col .columns{display:flex;align-items:flex-end;justify-content:center;gap:48px;height:440px;width:100%;position:relative}#t1-st-col .h-lines{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}#t1-st-col .h-line{width:100%;height:1px;background:rgba(255,255,255,.06)}#t1-st-col .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;position:relative}#t1-st-col .col-fill{width:100%;border-radius:8px 8px 4px 4px;transform-origin:bottom center;transform:scaleY(0);position:relative}#t1-st-col .col-fill{background:linear-gradient(180deg,rgba(var(--accent-rgb),.85) 0,rgba(var(--accent-rgb),.35) 100%);box-shadow:0 0 14px rgba(var(--accent-rgb),.38),0 0 36px rgba(var(--accent-rgb),.18)}#t1-st-col .col.is-accent .col-fill{background:linear-gradient(180deg,#fff 0,var(--accent) 60%,rgba(var(--accent-rgb),.4) 100%);box-shadow:0 0 28px rgba(var(--accent-rgb),.7),0 0 70px rgba(var(--accent-rgb),.38)}#t1-st-col .col-cap{position:absolute;top:0;left:50%;transform:translate(-50%,-6px);width:20px;height:20px;border-radius:50%;background:rgba(var(--accent-rgb),.9);box-shadow:0 0 12px rgba(var(--accent-rgb),.9),0 0 30px rgba(var(--accent-rgb),.55)}#t1-st-col .col.is-accent .col-cap{background:#fff;box-shadow:0 0 16px rgba(255,255,255,.9),0 0 40px rgba(var(--accent-rgb),.7)}#t1-st-col .col-val{position:absolute;bottom:calc(100% + 14px);width:100%;text-align:center;font-family:var(--font-mono);font-size:22px;font-weight:var(--wt-bold);letter-spacing:.06em;color:var(--text-dim)}#t1-st-col .col.is-accent .col-val{color:var(--accent);text-shadow:var(--textglow-accent)}#t1-st-col .axis-line{width:100%;height:2px;background:rgba(255,255,255,.14);border-radius:1px;margin-top:0}#t1-st-col .axis-labels{display:flex;align-items:flex-start;justify-content:center;gap:48px;width:1100px;margin-top:16px}#t1-st-col .col-label{flex:1;text-align:center;font-family:var(--font-mono);font-size:20px;font-weight:var(--wt-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);line-height:1.3}#t1-st-col .axis-labels .accent-lbl,#t1-st-col .col.is-accent+.col-label{color:var(--accent)}#t1-st-col .label{font-family:var(--font-body);font-size:var(--size-body);font-weight:var(--wt-med);color:var(--text-dim);text-align:center;max-width:860px;line-height:1.45;margin-top:48px}#t1-st-col .label em{font-style:normal;color:var(--text);text-shadow:var(--textglow)}#t1-st-col .source{position:absolute;left:var(--pad);bottom:44px;font-family:var(--font-mono);font-size:var(--size-tiny);font-weight:var(--wt-reg);letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);z-index:5}#t1-st-col .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--vignette)}#t1-st-col .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:7}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-st-col" data-composition-id="t1-st-col" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="grid"></div> <div class="content"> <div class="kicker" data-slot="kicker">WEEKLY ACTIVE LEARNERS</div> <div class="chart-wrap"> <div class="columns"> <div class="h-lines"> <div class="h-line"></div> <div class="h-line"></div> <div class="h-line"></div> <div class="h-line"></div> <div class="h-line"></div> </div> <div class="col"> <div class="col-val" id="t1-st-col-v1">0%</div> <div class="col-fill" id="t1-st-col-f1" data-h="0.52" style="height:440px"> <div class="col-cap"></div> </div> </div> <div class="col"> <div class="col-val" id="t1-st-col-v2">0%</div> <div class="col-fill" id="t1-st-col-f2" data-h="0.67" style="height:440px"> <div class="col-cap"></div> </div> </div> <div class="col is-accent"> <div class="col-val" id="t1-st-col-v3">0%</div> <div class="col-fill" id="t1-st-col-f3" data-h="0.91" style="height:440px"> <div class="col-cap"></div> </div> </div> <div class="col"> <div class="col-val" id="t1-st-col-v4">0%</div> <div class="col-fill" id="t1-st-col-f4" data-h="0.78" style="height:440px"> <div class="col-cap"></div> </div> </div> <div class="col"> <div class="col-val" id="t1-st-col-v5">0%</div> <div class="col-fill" id="t1-st-col-f5" data-h="0.60" style="height:440px"> <div class="col-cap"></div> </div> </div> </div> <div class="axis-line"></div> <div class="axis-labels"> <div class="col-label" data-slot="c1_l">Mon</div> <div class="col-label" data-slot="c2_l">Tue</div> <div class="col-label accent-lbl" data-slot="c3_l">Wed</div> <div class="col-label" data-slot="c4_l">Thu</div> <div class="col-label" data-slot="c5_l">Fri</div> </div> </div> <div class="label" data-slot="label">mid-week <em>peak engagement</em> — Wednesday drives 91% of weekly completions</div> </div> <div class="source" data-slot="source">SOURCE · PLATFORM ANALYTICS 2026</div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       const cols = [
@@ -406,7 +103,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t1-st-col"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-st-col"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

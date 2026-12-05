@@ -1,162 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier2 · label · CATEGORY
-  A CATEGORY-tagged term: a small category tag chip above + term heading + detail,
-  on frosted dark glass. Anchored right side. Transparent overlay.
-  Slots: term (~24 chars), detail (~70 chars).
-  The category chip label is baked into the placeholder; swap in slot if needed.
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; background: transparent; }
-
-      #t2-lb-cat {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: transparent; overflow: hidden;
-      }
-
-      /* Localized glow — right side */
-      #t2-lb-cat .local-glow {
-        position: absolute; right: 50px; top: 270px;
-        width: 580px; height: 440px; border-radius: 50%;
-        background: radial-gradient(ellipse at 50% 50%,
-          rgba(var(--accent-rgb), 0.16) 0%,
-          rgba(var(--accent-rgb), 0.05) 55%,
-          transparent 78%);
-        filter: blur(44px);
-        pointer-events: none;
-      }
-
-      /* Glass card anchored right */
-      #t2-lb-cat .card {
-        position: absolute; right: 80px; top: 310px;
-        width: 510px;
-        background: var(--glass-bg-dark);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        border: 1.5px solid var(--glass-border);
-        border-top: 1.5px solid var(--glass-hi);
-        box-shadow: var(--glass-shadow),
-                    0 0 0 1px rgba(var(--accent-rgb), 0.07);
-        border-radius: var(--radius);
-        padding: 28px 34px 32px;
-        overflow: hidden;
-      }
-
-      /* Top neon rim */
-      #t2-lb-cat .card::before {
-        content: "";
-        position: absolute; left: 0; right: 0; top: 0; height: 2px;
-        background: linear-gradient(90deg,
-          transparent 0%, rgba(var(--accent-rgb), 0.65) 38%,
-          rgba(var(--accent-rgb), 0.65) 62%, transparent 100%);
-        box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.44);
-      }
-
-      /* Category chip */
-      #t2-lb-cat .cat-chip {
-        display: inline-flex; align-items: center; gap: 7px;
-        background: rgba(var(--accent-rgb), 0.12);
-        border: 1.5px solid rgba(var(--accent-rgb), 0.36);
-        border-radius: 999px;
-        padding: 5px 16px;
-        margin-bottom: 20px;
-        box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.22);
-      }
-
-      /* Dot indicator inside chip */
-      #t2-lb-cat .cat-dot {
-        width: 8px; height: 8px; border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.80);
-        flex-shrink: 0;
-      }
-
-      #t2-lb-cat .cat-label {
-        font-family: var(--font-body); font-weight: var(--wt-semi);
-        font-size: 14px; letter-spacing: var(--track-wide);
-        text-transform: uppercase;
-        color: var(--accent); text-shadow: var(--textglow-accent);
-        line-height: 1;
-      }
-
-      /* Term heading */
-      #t2-lb-cat .term {
-        font-family: var(--font-display); font-weight: var(--wt-black);
-        font-size: 38px; letter-spacing: var(--track-tight);
-        color: var(--white); text-shadow: var(--textglow);
-        line-height: 1.15; margin-bottom: 14px;
-      }
-
-      /* Thin accent rule */
-      #t2-lb-cat .accent-rule {
-        height: 2px; width: 100%;
-        background: linear-gradient(90deg,
-          var(--accent) 0%, rgba(var(--accent-rgb), 0.15) 100%);
-        box-shadow: 0 0 7px rgba(var(--accent-rgb), 0.38);
-        margin-bottom: 18px;
-        transform-origin: left center;
-      }
-
-      /* Detail body */
-      #t2-lb-cat .detail {
-        font-family: var(--font-body); font-weight: var(--wt-reg);
-        font-size: 26px; line-height: 1.52;
-        color: var(--text-dim);
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t2-lb-cat" data-composition-id="t2-lb-cat" data-start="0" data-width="1920" data-height="1080">
-      <div class="local-glow"></div>
-
-      <div class="card">
-        <div class="cat-chip">
-          <div class="cat-dot"></div>
-          <div class="cat-label" data-slot="category">Infrastructure</div>
-        </div>
-        <div class="term" data-slot="term">Vector Database</div>
-        <div class="accent-rule"></div>
-        <div class="detail" data-slot="detail">A store optimized for high-dimensional embedding search — the backbone of every production RAG system at scale.</div>
-      </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0;background:0 0}#t2-lb-cat{position:absolute;inset:0;width:1920px;height:1080px;background:0 0;overflow:hidden}#t2-lb-cat .local-glow{position:absolute;right:50px;top:270px;width:580px;height:440px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(var(--accent-rgb),.16) 0,rgba(var(--accent-rgb),.05) 55%,transparent 78%);filter:blur(44px);pointer-events:none}#t2-lb-cat .card{position:absolute;right:80px;top:310px;width:510px;background:var(--glass-bg-dark);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1.5px solid var(--glass-border);border-top:1.5px solid var(--glass-hi);box-shadow:var(--glass-shadow),0 0 0 1px rgba(var(--accent-rgb),.07);border-radius:var(--radius);padding:28px 34px 32px;overflow:hidden}#t2-lb-cat .card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent 0,rgba(var(--accent-rgb),.65) 38%,rgba(var(--accent-rgb),.65) 62%,transparent 100%);box-shadow:0 0 10px rgba(var(--accent-rgb),.44)}#t2-lb-cat .cat-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(var(--accent-rgb),.12);border:1.5px solid rgba(var(--accent-rgb),.36);border-radius:999px;padding:5px 16px;margin-bottom:20px;box-shadow:0 0 10px rgba(var(--accent-rgb),.22)}#t2-lb-cat .cat-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px rgba(var(--accent-rgb),.8);flex-shrink:0}#t2-lb-cat .cat-label{font-family:var(--font-body);font-weight:var(--wt-semi);font-size:14px;letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--accent);text-shadow:var(--textglow-accent);line-height:1}#t2-lb-cat .term{font-family:var(--font-display);font-weight:var(--wt-black);font-size:38px;letter-spacing:var(--track-tight);color:var(--white);text-shadow:var(--textglow);line-height:1.15;margin-bottom:14px}#t2-lb-cat .accent-rule{height:2px;width:100%;background:linear-gradient(90deg,var(--accent) 0,rgba(var(--accent-rgb),.15) 100%);box-shadow:0 0 7px rgba(var(--accent-rgb),.38);margin-bottom:18px;transform-origin:left center}#t2-lb-cat .detail{font-family:var(--font-body);font-weight:var(--wt-reg);font-size:26px;line-height:1.52;color:var(--text-dim)}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t2-lb-cat" data-composition-id="t2-lb-cat" data-start="0" data-width="1920" data-height="1080"> <div class="local-glow"></div> <div class="card"> <div class="cat-chip"> <div class="cat-dot"></div> <div class="cat-label" data-slot="category">Infrastructure</div> </div> <div class="term" data-slot="term">Vector Database</div> <div class="accent-rule"></div> <div class="detail" data-slot="detail">A store optimized for high-dimensional embedding search — the backbone of every production RAG system at scale.</div> </div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
       const COMP = "#t2-lb-cat";
 
@@ -202,7 +75,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t2-lb-cat"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t2-lb-cat"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

@@ -1,219 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · stat · ANNOT
-  The big number dominates. Two or three clean leader-line annotations point to
-  labelled parts of it — e.g. annotating the prefix, the integer part, the
-  suffix/decimal. Lines animate-draw from the number outward; endpoint nodes glow
-  and the annotation text fades in. Dark canvas, aurora bloom, no glass panel.
-  Slots: stat (big number e.g. "$1.8B"), note1 (~40 chars),
-         note2 (~40 chars), source (~40 chars).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-stat-annot {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-display); overflow: hidden;
-      }
-
-      #t1-stat-annot .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      #t1-stat-annot .grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size);
-        opacity: 0.40;
-        -webkit-mask-image: radial-gradient(120% 100% at 50% 60%, #000 35%, transparent 80%);
-                mask-image: radial-gradient(120% 100% at 50% 60%, #000 35%, transparent 80%);
-      }
-
-      /* Central number */
-      #t1-stat-annot .stat-wrap {
-        position: absolute; left: 50%; top: 50%;
-        transform: translate(-50%, -50%);
-        z-index: 4; text-align: center;
-      }
-      #t1-stat-annot .stat {
-        font-family: var(--font-display);
-        font-weight: var(--wt-black);
-        font-size: 260px;
-        line-height: 1;
-        letter-spacing: -0.04em;
-        background: linear-gradient(150deg, #ffffff 18%, rgba(var(--accent-rgb), 0.85) 72%);
-        -webkit-background-clip: text; background-clip: text;
-        -webkit-text-fill-color: transparent;
-        filter: drop-shadow(0 0 30px rgba(var(--accent-rgb), 0.55))
-                drop-shadow(0 0 80px rgba(var(--accent-rgb), 0.22));
-      }
-
-      /* SVG leader-line layer — overlays the full canvas */
-      #t1-stat-annot .leader-svg {
-        position: absolute; inset: 0;
-        width: 1920px; height: 1080px;
-        z-index: 5; pointer-events: none;
-        overflow: visible;
-      }
-
-      /* Leader lines — initially hidden, drawn via dashoffset */
-      #t1-stat-annot .leader {
-        fill: none;
-        stroke: rgba(var(--accent-rgb), 0.65);
-        stroke-width: 1.5;
-        stroke-dasharray: 300;
-        stroke-dashoffset: 300;
-      }
-      /* Endpoint circles */
-      #t1-stat-annot .node {
-        fill: var(--accent);
-        filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.90))
-                drop-shadow(0 0 18px rgba(var(--accent-rgb), 0.50));
-        opacity: 0;
-      }
-      /* Source node (at number) */
-      #t1-stat-annot .src-node {
-        fill: rgba(255,255,255,0.70);
-        filter: drop-shadow(0 0 4px rgba(255,255,255,0.60));
-        opacity: 0;
-      }
-
-      /* Annotation text boxes */
-      #t1-stat-annot .annot-box {
-        position: absolute; z-index: 6;
-        opacity: 0;
-      }
-      #t1-stat-annot .annot-label {
-        font-family: var(--font-mono);
-        font-size: 22px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--accent);
-        text-shadow: var(--textglow-accent);
-        margin-bottom: 6px;
-      }
-      #t1-stat-annot .annot-text {
-        font-family: var(--font-body);
-        font-size: var(--size-body);
-        font-weight: var(--wt-med);
-        color: var(--text-dim);
-        max-width: 340px;
-        line-height: 1.42;
-      }
-      #t1-stat-annot .annot-text em {
-        font-style: normal; color: var(--text); text-shadow: var(--textglow);
-      }
-
-      /* Annotation 1 — upper left */
-      #t1-stat-annot .annot-1 {
-        left: 148px; top: 196px; text-align: right;
-      }
-      /* Annotation 2 — lower right */
-      #t1-stat-annot .annot-2 {
-        right: 148px; bottom: 220px; text-align: left;
-      }
-
-      #t1-stat-annot .source {
-        position: absolute; left: var(--pad); bottom: 44px;
-        font-family: var(--font-mono); font-size: var(--size-tiny);
-        font-weight: var(--wt-reg); letter-spacing: 0.12em;
-        text-transform: uppercase; color: var(--text-faint); z-index: 5;
-      }
-
-      #t1-stat-annot .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 8;
-        background: var(--vignette);
-      }
-      #t1-stat-annot .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 9;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-stat-annot" data-composition-id="t1-stat-annot"
-         data-start="0" data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="grid"></div>
-
-      <!-- Central big number -->
-      <div class="stat-wrap">
-        <div class="stat" data-slot="stat">$1.8B</div>
-      </div>
-
-      <!-- SVG leader lines + nodes -->
-      <svg class="leader-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
-        <!-- Leader 1: from near the $ sign → upper-left annotation -->
-        <!-- anchor point on number: ~(700, 440) → annotation box right edge ~(490, 330) -->
-        <path id="t1-stat-annot-l1"
-          class="leader"
-          d="M 700 440 C 650 400, 580 360, 490 330"/>
-        <circle id="t1-stat-annot-n1s" class="src-node" cx="700" cy="440" r="5"/>
-        <circle id="t1-stat-annot-n1e" class="node" cx="490" cy="330" r="6"/>
-
-        <!-- Leader 2: from near the "B" suffix → lower-right annotation -->
-        <!-- anchor: ~(1220, 630) → annotation ~(1360, 700) -->
-        <path id="t1-stat-annot-l2"
-          class="leader"
-          d="M 1220 630 C 1270 660, 1310 680, 1360 700"/>
-        <circle id="t1-stat-annot-n2s" class="src-node" cx="1220" cy="630" r="5"/>
-        <circle id="t1-stat-annot-n2e" class="node" cx="1360" cy="700" r="6"/>
-      </svg>
-
-      <!-- Annotation boxes -->
-      <div class="annot-box annot-1" id="t1-stat-annot-box1">
-        <div class="annot-label">TOTAL MARKET VALUE</div>
-        <div class="annot-text" data-slot="note1">global AI education market valuation entering 2026 — <em>up from $380M in 2022</em></div>
-      </div>
-
-      <div class="annot-box annot-2" id="t1-stat-annot-box2">
-        <div class="annot-label">PROJECTED BY 2028</div>
-        <div class="annot-text" data-slot="note2">on current trajectory, <em>doubling again within 24 months</em> driven by enterprise mandates</div>
-      </div>
-
-      <div class="source" data-slot="source">SOURCE · EDTECH INSIGHTS REPORT 2026</div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-stat-annot{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-display);overflow:hidden}#t1-stat-annot .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-stat-annot .grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.4;-webkit-mask-image:radial-gradient(120% 100% at 50% 60%,#000 35%,transparent 80%);mask-image:radial-gradient(120% 100% at 50% 60%,#000 35%,transparent 80%)}#t1-stat-annot .stat-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;text-align:center}#t1-stat-annot .stat{font-family:var(--font-display);font-weight:var(--wt-black);font-size:260px;line-height:1;letter-spacing:-.04em;background:linear-gradient(150deg,#fff 18%,rgba(var(--accent-rgb),.85) 72%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px rgba(var(--accent-rgb), .55)) drop-shadow(0 0 80px rgba(var(--accent-rgb), .22))}#t1-stat-annot .leader-svg{position:absolute;inset:0;width:1920px;height:1080px;z-index:5;pointer-events:none;overflow:visible}#t1-stat-annot .leader{fill:none;stroke:rgba(var(--accent-rgb),0.65);stroke-width:1.5;stroke-dasharray:300;stroke-dashoffset:300}#t1-stat-annot .node{fill:var(--accent);filter:drop-shadow(0 0 6px rgba(var(--accent-rgb), .9)) drop-shadow(0 0 18px rgba(var(--accent-rgb), .5));opacity:0}#t1-stat-annot .src-node{fill:rgba(255,255,255,0.70);filter:drop-shadow(0 0 4px rgba(255,255,255,.6));opacity:0}#t1-stat-annot .annot-box{position:absolute;z-index:6;opacity:0}#t1-stat-annot .annot-label{font-family:var(--font-mono);font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-shadow:var(--textglow-accent);margin-bottom:6px}#t1-stat-annot .annot-text{font-family:var(--font-body);font-size:var(--size-body);font-weight:var(--wt-med);color:var(--text-dim);max-width:340px;line-height:1.42}#t1-stat-annot .annot-text em{font-style:normal;color:var(--text);text-shadow:var(--textglow)}#t1-stat-annot .annot-1{left:148px;top:196px;text-align:right}#t1-stat-annot .annot-2{right:148px;bottom:220px;text-align:left}#t1-stat-annot .source{position:absolute;left:var(--pad);bottom:44px;font-family:var(--font-mono);font-size:var(--size-tiny);font-weight:var(--wt-reg);letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);z-index:5}#t1-stat-annot .vignette{position:absolute;inset:0;pointer-events:none;z-index:8;background:var(--vignette)}#t1-stat-annot .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:9}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-stat-annot" data-composition-id="t1-stat-annot" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="grid"></div> <div class="stat-wrap"> <div class="stat" data-slot="stat">$1.8B</div> </div> <svg class="leader-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none"> <path id="t1-stat-annot-l1" class="leader" d="M 700 440 C 650 400, 580 360, 490 330"/> <circle id="t1-stat-annot-n1s" class="src-node" cx="700" cy="440" r="5"/> <circle id="t1-stat-annot-n1e" class="node" cx="490" cy="330" r="6"/> <path id="t1-stat-annot-l2" class="leader" d="M 1220 630 C 1270 660, 1310 680, 1360 700"/> <circle id="t1-stat-annot-n2s" class="src-node" cx="1220" cy="630" r="5"/> <circle id="t1-stat-annot-n2e" class="node" cx="1360" cy="700" r="6"/> </svg> <div class="annot-box annot-1" id="t1-stat-annot-box1"> <div class="annot-label">TOTAL MARKET VALUE</div> <div class="annot-text" data-slot="note1">global AI education market valuation entering 2026 — <em>up from $380M in 2022</em></div> </div> <div class="annot-box annot-2" id="t1-stat-annot-box2"> <div class="annot-label">PROJECTED BY 2028</div> <div class="annot-text" data-slot="note2">on current trajectory, <em>doubling again within 24 months</em> driven by enterprise mandates</div> </div> <div class="source" data-slot="source">SOURCE · EDTECH INSIGHTS REPORT 2026</div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       const l1   = document.getElementById("t1-stat-annot-l1");
@@ -272,7 +88,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t1-stat-annot"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-stat-annot"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

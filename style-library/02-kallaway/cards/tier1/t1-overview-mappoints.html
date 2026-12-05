@@ -1,270 +1,47 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · overview · MAPPOINTS
-  Abstract map panel: a faint glass continent/region SVG shape + a dot grid
-  background. Three glowing location points pop on with labels. Aurora bloom.
-  Slots: title, p1-name, p1-val, p2-name, p2-val, p3-name, p3-val.
-  Knobs: data-cx / data-cy on each .map-point (SVG viewBox 1640x760,
-         defaults: p1=520,310  p2=860,480  p3=1180,220).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-ov-map {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-display); overflow: hidden;
-      }
-
-      #t1-ov-map .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      #t1-ov-map .dot-grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size); opacity: 0.42;
-        -webkit-mask-image: radial-gradient(115% 100% at 50% 60%, #000 30%, transparent 80%);
-                mask-image: radial-gradient(115% 100% at 50% 60%, #000 30%, transparent 80%);
-      }
-
-      /* Title */
-      #t1-ov-map .title-row {
-        position: absolute; left: 0; right: 0; top: 72px;
-        text-align: center; z-index: 4;
-      }
-      #t1-ov-map .title {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: var(--size-title); letter-spacing: var(--track-snug); line-height: 1.06;
-        color: var(--white); text-shadow: var(--textglow);
-        max-width: 1400px; margin: 0 auto;
-      }
-      #t1-ov-map .title em {
-        font-style: normal; color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* Map panel glass frame */
-      #t1-ov-map .map-panel {
-        position: absolute; left: 140px; right: 140px;
-        top: 228px; bottom: 72px;
-        background: var(--glass-bg-dark);
-        border: var(--stroke) solid var(--glass-border);
-        border-radius: var(--radius);
-        box-shadow: var(--glass-shadow);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        overflow: hidden; z-index: 4;
-      }
-      #t1-ov-map .map-panel::before {
-        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, var(--glass-hi) 20%, var(--glass-hi) 80%, transparent);
-      }
-
-      /* SVG map container */
-      #t1-ov-map .map-svg {
-        position: absolute; inset: 0; width: 100%; height: 100%;
-      }
-
-      /* Location point label callouts (HTML overlaid) */
-      #t1-ov-map .point-labels {
-        position: absolute; inset: 0; pointer-events: none;
-      }
-      .map-label-box {
-        position: absolute;
-        display: flex; flex-direction: column; gap: 4px;
-        pointer-events: none;
-      }
-      .map-label-name {
-        font-family: var(--font-display); font-weight: var(--wt-semi);
-        font-size: 32px; letter-spacing: var(--track-snug); line-height: 1.2;
-        color: var(--white); text-shadow: var(--textglow);
-        white-space: nowrap;
-      }
-      .map-label-val {
-        font-family: var(--font-mono); font-size: var(--size-label);
-        font-weight: var(--wt-bold); letter-spacing: 0.06em;
-        color: var(--accent); text-shadow: var(--textglow-accent);
-        white-space: nowrap;
-      }
-
-      /* Vignette + grain */
-      #t1-ov-map .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 6;
-        background: var(--vignette);
-      }
-      #t1-ov-map .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 7;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-ov-map" data-composition-id="t1-ov-map" data-start="0" data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="dot-grid"></div>
-
-      <div class="title-row">
-        <div class="title" data-slot="title">Global <em>Reach</em></div>
-      </div>
-
-      <div class="map-panel" id="map-panel">
-        <!-- Abstract map SVG — simplified continent-like shapes + grid lines + points -->
-        <svg class="map-svg" id="map-svg" viewBox="0 0 1640 780" fill="none"
-             preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-
-          <defs>
-            <filter id="mapGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur"/>
-              <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-            </filter>
-            <filter id="ptGlow" x="-200%" y="-200%" width="500%" height="500%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur"/>
-              <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-            </filter>
-          </defs>
-
-          <!-- Subtle latitude/longitude grid lines -->
-          <line x1="0" y1="195" x2="1640" y2="195" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="0" y1="390" x2="1640" y2="390" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="0" y1="585" x2="1640" y2="585" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="328" y1="0" x2="328" y2="780" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="656" y1="0" x2="656" y2="780" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="984" y1="0" x2="984" y2="780" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-          <line x1="1312" y1="0" x2="1312" y2="780" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
-
-          <!-- Faint abstract continent outlines (simplified polygon shapes) -->
-          <!-- Americas rough shape -->
-          <path id="map-landmass-1"
-            d="M200,120 C230,100 280,95 310,130 C340,165 330,210 350,260
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-ov-map{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-display);overflow:hidden}#t1-ov-map .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-ov-map .dot-grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.42;-webkit-mask-image:radial-gradient(115% 100% at 50% 60%,#000 30%,transparent 80%);mask-image:radial-gradient(115% 100% at 50% 60%,#000 30%,transparent 80%)}#t1-ov-map .title-row{position:absolute;left:0;right:0;top:72px;text-align:center;z-index:4}#t1-ov-map .title{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:var(--size-title);letter-spacing:var(--track-snug);line-height:1.06;color:var(--white);text-shadow:var(--textglow);max-width:1400px;margin:0 auto}#t1-ov-map .title em{font-style:normal;color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-map .map-panel{position:absolute;left:140px;right:140px;top:228px;bottom:72px;background:var(--glass-bg-dark);border:var(--stroke) solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);overflow:hidden;z-index:4}#t1-ov-map .map-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-hi) 20%,var(--glass-hi) 80%,transparent)}#t1-ov-map .map-svg{position:absolute;inset:0;width:100%;height:100%}#t1-ov-map .point-labels{position:absolute;inset:0;pointer-events:none}.map-label-box{position:absolute;display:flex;flex-direction:column;gap:4px;pointer-events:none}.map-label-name{font-family:var(--font-display);font-weight:var(--wt-semi);font-size:32px;letter-spacing:var(--track-snug);line-height:1.2;color:var(--white);text-shadow:var(--textglow);white-space:nowrap}.map-label-val{font-family:var(--font-mono);font-size:var(--size-label);font-weight:var(--wt-bold);letter-spacing:.06em;color:var(--accent);text-shadow:var(--textglow-accent);white-space:nowrap}#t1-ov-map .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--vignette)}#t1-ov-map .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:7}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-ov-map" data-composition-id="t1-ov-map" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="dot-grid"></div> <div class="title-row"> <div class="title" data-slot="title">Global <em>Reach</em></div> </div> <div class="map-panel" id="map-panel"> <svg class="map-svg" id="map-svg" viewBox="0 0 1640 780" fill="none" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"> <defs> <filter id="mapGlow" x="-30%" y="-30%" width="160%" height="160%"> <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur"/> <feComposite in="SourceGraphic" in2="blur" operator="over"/> </filter> <filter id="ptGlow" x="-200%" y="-200%" width="500%" height="500%"> <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur"/> <feComposite in="SourceGraphic" in2="blur" operator="over"/> </filter> </defs> <line x1="0" y1="195" x2="1640" y2="195" stroke="rgba(255,255,255,0.05)" stroke-width="1"/> <line x1="0" y1="390" x2="1640" y2="390" stroke="rgba(255,255,255,0.05)" stroke-width="1"/> <line x1="0" y1="585" x2="1640" y2="585" stroke="rgba(255,255,255,0.05)" stroke-width="1"/> <line x1="328" y1="0" x2="328" y2="780" stroke="rgba(255,255,255,0.05)" stroke-width="1"/> <line x1="656" y1="0" x2="656" y2="780" stroke="rgba(255,255,255,0.05)" stroke-width="1"/> <line x1="984" y1="0" x2="984" y2="780" stroke="rgba(255,255,255,0.05)" stroke-width="1"/> <line x1="1312" y1="0" x2="1312" y2="780" stroke="rgba(255,255,255,0.05)" stroke-width="1"/> <path id="map-landmass-1" d="M200,120 C230,100 280,95 310,130 C340,165 330,210 350,260
                C370,310 395,330 390,380 C385,430 360,460 340,490
                C320,520 295,530 270,520 C245,510 230,480 215,450
                C200,420 195,380 190,340 C185,300 175,270 170,230
-               C165,190 170,145 200,120Z"
-            fill="rgba(55,189,248,0.06)" stroke="rgba(55,189,248,0.14)" stroke-width="1.5"
-            opacity="0"/>
-
-          <!-- Europe/Africa rough shape -->
-          <path id="map-landmass-2"
-            d="M700,80 C740,70 790,75 820,110 C850,145 845,185 860,230
+               C165,190 170,145 200,120Z" fill="rgba(55,189,248,0.06)" stroke="rgba(55,189,248,0.14)" stroke-width="1.5" opacity="0"/> <path id="map-landmass-2" d="M700,80 C740,70 790,75 820,110 C850,145 845,185 860,230
                C875,275 900,300 895,360 C890,420 865,470 845,520
                C825,570 790,610 760,620 C730,630 700,610 685,580
                C670,550 675,510 665,470 C655,430 640,400 645,350
-               C650,300 645,260 650,210 C655,160 665,95 700,80Z"
-            fill="rgba(55,189,248,0.06)" stroke="rgba(55,189,248,0.14)" stroke-width="1.5"
-            opacity="0"/>
-
-          <!-- Asia rough shape -->
-          <path id="map-landmass-3"
-            d="M1000,70 C1060,55 1140,60 1200,95 C1260,130 1290,180 1310,240
+               C650,300 645,260 650,210 C655,160 665,95 700,80Z" fill="rgba(55,189,248,0.06)" stroke="rgba(55,189,248,0.14)" stroke-width="1.5" opacity="0"/> <path id="map-landmass-3" d="M1000,70 C1060,55 1140,60 1200,95 C1260,130 1290,180 1310,240
                C1330,300 1340,360 1330,420 C1320,480 1290,520 1260,550
                C1230,580 1190,590 1150,580 C1110,570 1075,545 1045,510
                C1015,475 995,430 990,375 C985,320 990,270 1000,210
-               C1010,150 990,90 1000,70Z"
-            fill="rgba(55,189,248,0.06)" stroke="rgba(55,189,248,0.14)" stroke-width="1.5"
-            opacity="0"/>
-
-          <!-- Point 1 — North America -->
-          <g id="map-pt1" data-cx="520" data-cy="310" opacity="0">
-            <!-- outer pulse ring -->
-            <circle id="map-pt1-ring" cx="520" cy="310" r="28"
-              stroke="rgba(55,189,248,0.35)" stroke-width="1.5" fill="none"/>
-            <!-- inner glow dot -->
-            <circle cx="520" cy="310" r="10"
-              fill="rgba(55,189,248,0.90)"
-              style="filter:drop-shadow(0 0 14px rgba(55,189,248,0.90));"/>
-            <!-- connector tick up -->
-            <line id="map-pt1-tick" x1="520" y1="280" x2="520" y2="240"
-              stroke="rgba(55,189,248,0.55)" stroke-width="1.5" stroke-dasharray="4 4"
-              stroke-dashoffset="0"/>
-          </g>
-
-          <!-- Point 2 — Europe -->
-          <g id="map-pt2" data-cx="860" data-cy="480" opacity="0">
-            <circle id="map-pt2-ring" cx="860" cy="480" r="28"
-              stroke="rgba(55,189,248,0.35)" stroke-width="1.5" fill="none"/>
-            <circle cx="860" cy="480" r="10"
-              fill="rgba(55,189,248,0.90)"
-              style="filter:drop-shadow(0 0 14px rgba(55,189,248,0.90));"/>
-            <line id="map-pt2-tick" x1="860" y1="450" x2="860" y2="410"
-              stroke="rgba(55,189,248,0.55)" stroke-width="1.5" stroke-dasharray="4 4"/>
-          </g>
-
-          <!-- Point 3 — Asia -->
-          <g id="map-pt3" data-cx="1180" data-cy="220" opacity="0">
-            <circle id="map-pt3-ring" cx="1180" cy="220" r="28"
-              stroke="rgba(55,189,248,0.35)" stroke-width="1.5" fill="none"/>
-            <circle cx="1180" cy="220" r="10"
-              fill="rgba(55,189,248,0.90)"
-              style="filter:drop-shadow(0 0 14px rgba(55,189,248,0.90));"/>
-            <line id="map-pt3-tick" x1="1180" y1="190" x2="1180" y2="150"
-              stroke="rgba(55,189,248,0.55)" stroke-width="1.5" stroke-dasharray="4 4"/>
-          </g>
-
-        </svg>
-
-        <!-- HTML label overlays, positioned as % of panel -->
-        <div class="point-labels">
-          <!-- P1 label — above pt1 tick -->
-          <div class="map-label-box" id="map-label-1"
-               style="left:27.5%; bottom:58%; transform:translateX(-50%); opacity:0; text-align:center;">
-            <div class="map-label-name" data-slot="p1-name">North America</div>
-            <div class="map-label-val" data-slot="p1-val">4,200 students</div>
-          </div>
-          <!-- P2 label -->
-          <div class="map-label-box" id="map-label-2"
-               style="left:52.5%; bottom:34%; transform:translateX(-50%); opacity:0; text-align:center;">
-            <div class="map-label-name" data-slot="p2-name">Europe</div>
-            <div class="map-label-val" data-slot="p2-val">3,100 students</div>
-          </div>
-          <!-- P3 label -->
-          <div class="map-label-box" id="map-label-3"
-               style="left:72%; bottom:67%; transform:translateX(-50%); opacity:0; text-align:center;">
-            <div class="map-label-name" data-slot="p3-name">Asia-Pacific</div>
-            <div class="map-label-val" data-slot="p3-val">5,500 students</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+               C1010,150 990,90 1000,70Z" fill="rgba(55,189,248,0.06)" stroke="rgba(55,189,248,0.14)" stroke-width="1.5" opacity="0"/> <g id="map-pt1" data-cx="520" data-cy="310" opacity="0"> <circle id="map-pt1-ring" cx="520" cy="310" r="28" stroke="rgba(55,189,248,0.35)" stroke-width="1.5" fill="none"/> <circle cx="520" cy="310" r="10" fill="rgba(55,189,248,0.90)" style="filter:drop-shadow(0 0 14px rgba(55,189,248,.9))"/> <line id="map-pt1-tick" x1="520" y1="280" x2="520" y2="240" stroke="rgba(55,189,248,0.55)" stroke-width="1.5" stroke-dasharray="4 4" stroke-dashoffset="0"/> </g> <g id="map-pt2" data-cx="860" data-cy="480" opacity="0"> <circle id="map-pt2-ring" cx="860" cy="480" r="28" stroke="rgba(55,189,248,0.35)" stroke-width="1.5" fill="none"/> <circle cx="860" cy="480" r="10" fill="rgba(55,189,248,0.90)" style="filter:drop-shadow(0 0 14px rgba(55,189,248,.9))"/> <line id="map-pt2-tick" x1="860" y1="450" x2="860" y2="410" stroke="rgba(55,189,248,0.55)" stroke-width="1.5" stroke-dasharray="4 4"/> </g> <g id="map-pt3" data-cx="1180" data-cy="220" opacity="0"> <circle id="map-pt3-ring" cx="1180" cy="220" r="28" stroke="rgba(55,189,248,0.35)" stroke-width="1.5" fill="none"/> <circle cx="1180" cy="220" r="10" fill="rgba(55,189,248,0.90)" style="filter:drop-shadow(0 0 14px rgba(55,189,248,.9))"/> <line id="map-pt3-tick" x1="1180" y1="190" x2="1180" y2="150" stroke="rgba(55,189,248,0.55)" stroke-width="1.5" stroke-dasharray="4 4"/> </g> </svg> <div class="point-labels"> <div class="map-label-box" id="map-label-1" style="left:27.5%;bottom:58%;transform:translateX(-50%);opacity:0;text-align:center"> <div class="map-label-name" data-slot="p1-name">North America</div> <div class="map-label-val" data-slot="p1-val">4,200 students</div> </div> <div class="map-label-box" id="map-label-2" style="left:52.5%;bottom:34%;transform:translateX(-50%);opacity:0;text-align:center"> <div class="map-label-name" data-slot="p2-name">Europe</div> <div class="map-label-val" data-slot="p2-val">3,100 students</div> </div> <div class="map-label-box" id="map-label-3" style="left:72%;bottom:67%;transform:translateX(-50%);opacity:0;text-align:center"> <div class="map-label-name" data-slot="p3-name">Asia-Pacific</div> <div class="map-label-val" data-slot="p3-val">5,500 students</div> </div> </div> </div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       /* grain flicker */
@@ -327,7 +104,45 @@
         { y: -8, duration: 5.0, ease: "sine.inOut" }, 2.0);
 
       tl.set({}, {}, 7);
-      window.__timelines["t1-ov-map"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-ov-map"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

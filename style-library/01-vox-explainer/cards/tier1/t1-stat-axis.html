@@ -1,172 +1,35 @@
-<!doctype html>
-<!--
-  VOX EXPLAINER · tier1 · stat · NUMBER-LINE / TIMELINE POINT
-  A horizontal axis with labeled ticks at the ends (start + end), and a single
-  highlighted POINT marker at the value position with the big number in a callout
-  above it connected by a short STATIC STEM line (not an arrow). The axis draws
-  in (scaleX), the point pops in with back.out. Fully functional data-viz.
-  Slots: kicker, stat, axisStart, axisEnd, pointLabel, label (richtext), source.
-  Knob: data-pos on .axis-track (0..1, default 0.62) sets point position.
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-      #t1-stat-axis {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--paper); color: var(--ink);
-        font-family: var(--font-display); overflow: hidden;
-      }
-      #t1-stat-axis .grid {
-        position: absolute; inset: -2px;
-        background-image:
-          repeating-linear-gradient(0deg,  var(--grid-line) 0 1px, transparent 1px var(--grid-size)),
-          repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px var(--grid-size));
-      }
-      #t1-stat-axis .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 180px 180px; mix-blend-mode: multiply; opacity: 0.4; pointer-events: none; z-index: 6;
-      }
-      #t1-stat-axis .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 5;
-        background: radial-gradient(120% 120% at 50% 50%, transparent 56%, rgba(23,19,14,0.16) 100%);
-      }
-      #t1-stat-axis .kicker {
-        position: absolute; left: 130px; top: 180px;
-        font-family: var(--font-label); font-weight: var(--wt-bold);
-        font-size: var(--size-label); letter-spacing: var(--track-wide);
-        text-transform: uppercase; color: var(--red);
-      }
-      /* ---- axis track container ---- */
-      #t1-stat-axis .axis-track {
-        position: absolute; left: 130px; right: 130px; top: 540px; height: 10px;
-        background: var(--ink); transform: scaleX(0); transform-origin: left center;
-      }
-      /* end-cap ticks */
-      #t1-stat-axis .axis-track::before,
-      #t1-stat-axis .axis-track::after {
-        content: ""; position: absolute; top: -30px;
-        width: 8px; height: 70px; background: var(--ink);
-      }
-      #t1-stat-axis .axis-track::before { left: 0; }
-      #t1-stat-axis .axis-track::after  { right: 0; }
-      /* ---- end-point labels ---- */
-      #t1-stat-axis .axis-start-label,
-      #t1-stat-axis .axis-end-label {
-        position: absolute; top: 600px;
-        font-family: var(--font-label); font-weight: var(--wt-bold);
-        font-size: var(--size-label); letter-spacing: var(--track-wide);
-        text-transform: uppercase; color: var(--muted);
-      }
-      #t1-stat-axis .axis-start-label { left: 130px; }
-      #t1-stat-axis .axis-end-label   { right: 130px; text-align: right; }
-      /* ---- point + callout group — positioned by JS ---- */
-      #t1-stat-axis .point-group {
-        position: absolute; top: 440px;
-        transform: translateX(-50%);
-        display: flex; flex-direction: column; align-items: center;
-        z-index: 3;
-      }
-      #t1-stat-axis .callout-box {
-        background: var(--yellow); color: var(--ink);
-        padding: 14px 30px 10px;
-        box-shadow: inset 0 0 0 5px var(--ink);
-      }
-      #t1-stat-axis .callout-box .stat {
-        font-weight: var(--wt-black); font-size: 120px;
-        font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap;
-        display: block;
-      }
-      #t1-stat-axis .callout-box .point-label {
-        display: block;
-        font-family: var(--font-label); font-weight: var(--wt-bold);
-        font-size: var(--size-label); letter-spacing: var(--track-wide);
-        text-transform: uppercase; color: var(--ink);
-        text-align: center; margin-top: 4px;
-      }
-      /* short static stem below the callout box */
-      #t1-stat-axis .stem {
-        width: 8px; height: 40px; background: var(--ink);
-        flex-shrink: 0;
-      }
-      /* the dot marker on the axis */
-      #t1-stat-axis .dot-marker {
-        width: 32px; height: 32px; border-radius: 50%;
-        background: var(--yellow); box-shadow: inset 0 0 0 5px var(--ink);
-        flex-shrink: 0;
-        margin-top: -16px; /* overlap with axis line */
-      }
-      /* ---- label + source ---- */
-      #t1-stat-axis .label {
-        position: absolute; left: 130px; right: 130px; top: 700px;
-        font-weight: var(--wt-thin); font-size: 56px; line-height: 1.05;
-        letter-spacing: var(--track-tight); color: var(--ink);
-      }
-      #t1-stat-axis .label em { font-style: italic; font-weight: var(--wt-black); }
-      #t1-stat-axis .source {
-        position: absolute; left: 130px; bottom: 96px;
-        font-family: var(--font-label); font-weight: var(--wt-bold);
-        font-size: var(--size-tiny); letter-spacing: var(--track-wide);
-        text-transform: uppercase; color: var(--muted);
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-stat-axis" data-composition-id="t1-stat-axis" data-start="0" data-width="1920" data-height="1080">
-      <div class="grid"></div>
-      <div class="kicker" data-slot="kicker">ADOPTION TIMELINE</div>
-      <div class="axis-track" data-pos="0.62" id="axis-track"></div>
-      <div class="axis-start-label" data-slot="axisStart">2018</div>
-      <div class="axis-end-label"   data-slot="axisEnd">2030</div>
-      <div class="point-group" id="point-group">
-        <div class="callout-box">
-          <span class="stat" data-slot="stat">2026</span>
-          <span class="point-label" data-slot="pointLabel">NOW</span>
-        </div>
-        <div class="stem"></div>
-        <div class="dot-marker"></div>
-      </div>
-      <div class="label" data-slot="label">we're at <em>peak acceleration</em> — halfway through</div>
-      <div class="source" data-slot="source">SOURCE · TRENDS REPORT 2026</div>
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-stat-axis{position:absolute;inset:0;width:1920px;height:1080px;background:var(--paper);color:var(--ink);font-family:var(--font-display);overflow:hidden}#t1-stat-axis .grid{position:absolute;inset:-2px;background-image:repeating-linear-gradient(0deg,var(--grid-line) 0 1px,transparent 1px var(--grid-size)),repeating-linear-gradient(90deg,var(--grid-line) 0 1px,transparent 1px var(--grid-size))}#t1-stat-axis .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:180px 180px;mix-blend-mode:multiply;opacity:.4;pointer-events:none;z-index:6}#t1-stat-axis .vignette{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(120% 120% at 50% 50%,transparent 56%,rgba(23,19,14,.16) 100%)}#t1-stat-axis .kicker{position:absolute;left:130px;top:180px;font-family:var(--font-label);font-weight:var(--wt-bold);font-size:var(--size-label);letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--red)}#t1-stat-axis .axis-track{position:absolute;left:130px;right:130px;top:540px;height:10px;background:var(--ink);transform:scaleX(0);transform-origin:left center}#t1-stat-axis .axis-track::after,#t1-stat-axis .axis-track::before{content:"";position:absolute;top:-30px;width:8px;height:70px;background:var(--ink)}#t1-stat-axis .axis-track::before{left:0}#t1-stat-axis .axis-track::after{right:0}#t1-stat-axis .axis-end-label,#t1-stat-axis .axis-start-label{position:absolute;top:600px;font-family:var(--font-label);font-weight:var(--wt-bold);font-size:var(--size-label);letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--muted)}#t1-stat-axis .axis-start-label{left:130px}#t1-stat-axis .axis-end-label{right:130px;text-align:right}#t1-stat-axis .point-group{position:absolute;top:440px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:3}#t1-stat-axis .callout-box{background:var(--yellow);color:var(--ink);padding:14px 30px 10px;box-shadow:inset 0 0 0 5px var(--ink)}#t1-stat-axis .callout-box .stat{font-weight:var(--wt-black);font-size:120px;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;display:block}#t1-stat-axis .callout-box .point-label{display:block;font-family:var(--font-label);font-weight:var(--wt-bold);font-size:var(--size-label);letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--ink);text-align:center;margin-top:4px}#t1-stat-axis .stem{width:8px;height:40px;background:var(--ink);flex-shrink:0}#t1-stat-axis .dot-marker{width:32px;height:32px;border-radius:50%;background:var(--yellow);box-shadow:inset 0 0 0 5px var(--ink);flex-shrink:0;margin-top:-16px}#t1-stat-axis .label{position:absolute;left:130px;right:130px;top:700px;font-weight:var(--wt-thin);font-size:56px;line-height:1.05;letter-spacing:var(--track-tight);color:var(--ink)}#t1-stat-axis .label em{font-style:italic;font-weight:var(--wt-black)}#t1-stat-axis .source{position:absolute;left:130px;bottom:96px;font-family:var(--font-label);font-weight:var(--wt-bold);font-size:var(--size-tiny);letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--muted)}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-stat-axis" data-composition-id="t1-stat-axis" data-start="0" data-width="1920" data-height="1080"> <div class="grid"></div> <div class="kicker" data-slot="kicker">ADOPTION TIMELINE</div> <div class="axis-track" data-pos="0.62" id="axis-track"></div> <div class="axis-start-label" data-slot="axisStart">2018</div> <div class="axis-end-label" data-slot="axisEnd">2030</div> <div class="point-group" id="point-group"> <div class="callout-box"> <span class="stat" data-slot="stat">2026</span> <span class="point-label" data-slot="pointLabel">NOW</span> </div> <div class="stem"></div> <div class="dot-marker"></div> </div> <div class="label" data-slot="label">we're at <em>peak acceleration</em> — halfway through</div> <div class="source" data-slot="source">SOURCE · TRENDS REPORT 2026</div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
 
       // Position the point group on the axis
       const axisTrack = document.getElementById("axis-track");
@@ -188,7 +51,45 @@
         .from("#t1-stat-axis .label",             { autoAlpha: 0, y: 20, duration: 0.4, ease: "power3.out" }, 1.2)
         .from("#t1-stat-axis .source",            { autoAlpha: 0, duration: 0.3 }, 1.5)
         .set({}, {}, 6);
-      window.__timelines["t1-stat-axis"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-stat-axis"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

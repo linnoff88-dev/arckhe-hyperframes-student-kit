@@ -1,161 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier2 · label · QMARK
-  A large glowing quotation-mark glyph dominates the left, with a short quote
-  phrase beside it in glass. The quote mark is the sole decorative element —
-  clean, typographic, high contrast. Anchored left side over footage.
-  Slots: term (the short phrase ~40 chars), detail (~80 chars).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; background: transparent; }
-
-      #t2-lb-qmk {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: transparent; overflow: hidden;
-        font-family: var(--font-display);
-      }
-
-      /* Soft glow bloom anchored left-mid */
-      #t2-lb-qmk .local-glow {
-        position: absolute; left: 60px; top: 280px;
-        width: 600px; height: 420px; border-radius: 50%;
-        background: radial-gradient(ellipse at 28% 50%,
-          rgba(var(--accent-rgb), 0.20) 0%,
-          rgba(var(--accent-rgb), 0.06) 55%,
-          transparent 80%);
-        filter: blur(50px);
-        pointer-events: none;
-        z-index: 0;
-      }
-
-      /* Component wrapper */
-      #t2-lb-qmk .wrapper {
-        position: absolute; left: 100px; top: 330px;
-        display: flex; flex-direction: row; align-items: flex-start; gap: 28px;
-        z-index: 2;
-        max-width: 720px;
-      }
-
-      /* The big quote mark */
-      #t2-lb-qmk .qmark {
-        font-family: var(--font-display);
-        font-weight: var(--wt-black);
-        font-size: 160px;
-        line-height: 0.8;
-        color: var(--accent);
-        text-shadow: var(--textglow-accent),
-          0 0 80px rgba(var(--accent-rgb), 0.45);
-        flex-shrink: 0;
-        user-select: none;
-        letter-spacing: -0.04em;
-      }
-
-      /* Quote text block */
-      #t2-lb-qmk .quote-block {
-        display: flex; flex-direction: column; gap: 10px;
-        padding-top: 24px; /* align with cap height of quote mark */
-      }
-
-      /* The main quote phrase */
-      #t2-lb-qmk .term {
-        font-family: var(--font-display);
-        font-weight: var(--wt-semi);
-        font-style: italic;
-        font-size: 34px;
-        line-height: 1.28;
-        letter-spacing: var(--track-snug);
-        color: var(--white);
-        text-shadow: var(--textglow);
-      }
-
-      /* Glass detail backing */
-      #t2-lb-qmk .detail-wrap {
-        padding: 10px 18px;
-        background: var(--glass-bg-dark);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        border: var(--stroke) solid var(--glass-border);
-        border-left: 2px solid var(--accent);
-        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-        box-shadow: var(--glass-shadow), 0 0 16px rgba(var(--accent-rgb), 0.12);
-        position: relative; overflow: hidden;
-      }
-
-      #t2-lb-qmk .detail-wrap::before {
-        content: "";
-        position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, rgba(var(--accent-rgb),0.50), rgba(255,255,255,0.25) 60%, transparent);
-      }
-
-      #t2-lb-qmk .detail {
-        font-family: var(--font-body);
-        font-weight: var(--wt-reg);
-        font-size: 20px;
-        line-height: 1.50;
-        color: var(--text-dim);
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t2-lb-qmk"
-         data-composition-id="t2-lb-qmk"
-         data-start="0"
-         data-width="1920"
-         data-height="1080">
-
-      <div class="local-glow"></div>
-
-      <div class="wrapper">
-        <!-- Opening curly quote mark — decorative glyph -->
-        <div class="qmark" aria-hidden="true">&#8220;</div>
-
-        <div class="quote-block">
-          <div class="term" data-slot="term">The model doesn't know what it doesn't know.</div>
-          <div class="detail-wrap">
-            <div class="detail" data-slot="detail">AI hallucinations stem from confident gaps — the model fills the unknown with plausible-sounding fabrications.</div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0;background:0 0}#t2-lb-qmk{position:absolute;inset:0;width:1920px;height:1080px;background:0 0;overflow:hidden;font-family:var(--font-display)}#t2-lb-qmk .local-glow{position:absolute;left:60px;top:280px;width:600px;height:420px;border-radius:50%;background:radial-gradient(ellipse at 28% 50%,rgba(var(--accent-rgb),.2) 0,rgba(var(--accent-rgb),.06) 55%,transparent 80%);filter:blur(50px);pointer-events:none;z-index:0}#t2-lb-qmk .wrapper{position:absolute;left:100px;top:330px;display:flex;flex-direction:row;align-items:flex-start;gap:28px;z-index:2;max-width:720px}#t2-lb-qmk .qmark{font-family:var(--font-display);font-weight:var(--wt-black);font-size:160px;line-height:.8;color:var(--accent);text-shadow:var(--textglow-accent),0 0 80px rgba(var(--accent-rgb),.45);flex-shrink:0;user-select:none;letter-spacing:-.04em}#t2-lb-qmk .quote-block{display:flex;flex-direction:column;gap:10px;padding-top:24px}#t2-lb-qmk .term{font-family:var(--font-display);font-weight:var(--wt-semi);font-style:italic;font-size:34px;line-height:1.28;letter-spacing:var(--track-snug);color:var(--white);text-shadow:var(--textglow)}#t2-lb-qmk .detail-wrap{padding:10px 18px;background:var(--glass-bg-dark);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:var(--stroke) solid var(--glass-border);border-left:2px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;box-shadow:var(--glass-shadow),0 0 16px rgba(var(--accent-rgb),.12);position:relative;overflow:hidden}#t2-lb-qmk .detail-wrap::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,rgba(var(--accent-rgb),.5),rgba(255,255,255,.25) 60%,transparent)}#t2-lb-qmk .detail{font-family:var(--font-body);font-weight:var(--wt-reg);font-size:20px;line-height:1.5;color:var(--text-dim)}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t2-lb-qmk" data-composition-id="t2-lb-qmk" data-start="0" data-width="1920" data-height="1080"> <div class="local-glow"></div> <div class="wrapper"> <div class="qmark" aria-hidden="true">&#8220;</div> <div class="quote-block"> <div class="term" data-slot="term">The model doesn't know what it doesn't know.</div> <div class="detail-wrap"> <div class="detail" data-slot="detail">AI hallucinations stem from confident gaps — the model fills the unknown with plausible-sounding fabrications.</div> </div> </div> </div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       const C = "#t2-lb-qmk";
@@ -188,7 +62,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t2-lb-qmk"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t2-lb-qmk"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

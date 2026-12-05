@@ -1,231 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · overview · MIND MAP
-  Full-screen takeover. A central glowing glass node in the middle of the canvas;
-  four SVG connector lines draw outward (scaleX from center) to four labeled leaf
-  nodes that spring in with glow. Lines radiate at 10°, 100°, 190°, 280° roughly
-  (top-right, bottom-right, bottom-left, top-left) for a balanced map.
-  Slots: title, center, leaf1, leaf1_sub, leaf2, leaf2_sub, leaf3, leaf3_sub, leaf4, leaf4_sub.
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-ov-mind {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-body); overflow: hidden;
-      }
-
-      #t1-ov-mind .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      #t1-ov-mind .grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size);
-        opacity: 0.45;
-        -webkit-mask-image: radial-gradient(130% 110% at 50% 55%, #000 28%, transparent 76%);
-                mask-image: radial-gradient(130% 110% at 50% 55%, #000 28%, transparent 76%);
-      }
-
-      /* Title top-center */
-      #t1-ov-mind .card-title {
-        position: absolute; left: 0; right: 0; top: 68px; z-index: 4;
-        text-align: center;
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: var(--size-headline); letter-spacing: var(--track-snug);
-        color: var(--white); text-shadow: var(--textglow);
-        line-height: 1.1;
-      }
-      #t1-ov-mind .card-title em {
-        font-style: normal; color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* SVG connector layer — full canvas */
-      #t1-ov-mind .connectors {
-        position: absolute; inset: 0; z-index: 2;
-        overflow: visible; pointer-events: none;
-      }
-      #t1-ov-mind .connectors line {
-        stroke: var(--accent);
-        stroke-width: 2;
-        fill: none;
-        stroke-linecap: round;
-        opacity: 0.70;
-        filter: drop-shadow(0 0 6px rgba(55,189,248,0.50));
-        stroke-dasharray: 700;
-        stroke-dashoffset: 700;
-      }
-
-      /* Central glass node */
-      #t1-ov-mind .center-node {
-        position: absolute; z-index: 4;
-        left: 50%; top: 50%;
-        transform: translate(-50%, -50%);
-        background: var(--glass-bg-dark);
-        border: 2px solid rgba(var(--accent-rgb), 0.60);
-        border-radius: 50%;
-        width: 220px; height: 220px;
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        box-shadow: var(--glass-shadow), 0 0 60px rgba(var(--accent-rgb), 0.32),
-                    inset 0 1px 0 var(--glass-hi);
-        display: flex; align-items: center; justify-content: center;
-        text-align: center;
-      }
-      #t1-ov-mind .center-node .center-label {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: 32px; color: var(--white);
-        text-shadow: var(--textglow); letter-spacing: var(--track-snug);
-        padding: 0 18px;
-      }
-
-      /* Leaf nodes */
-      #t1-ov-mind .leaf {
-        position: absolute; z-index: 4;
-        background: var(--glass-bg-dark);
-        border: var(--stroke) solid var(--glass-border);
-        border-radius: var(--radius);
-        padding: 24px 36px;
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
-        min-width: 320px; text-align: center;
-      }
-      #t1-ov-mind .leaf-dot {
-        width: 12px; height: 12px; border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.85), 0 0 34px rgba(var(--accent-rgb), 0.40);
-        margin: 0 auto 12px;
-      }
-      #t1-ov-mind .leaf-label {
-        font-family: var(--font-display); font-weight: var(--wt-semi);
-        font-size: 30px; color: var(--white);
-        letter-spacing: var(--track-snug); line-height: 1.25; margin-bottom: 6px;
-      }
-      #t1-ov-mind .leaf-sub {
-        font-family: var(--font-body); font-size: 22px;
-        color: var(--text-dim); line-height: 1.4;
-      }
-
-      /*
-        Layout coordinates (1920×1080, center = 960, 540):
-        Leaf positions (top-left corner of each glass card, card ~320×100px):
-          leaf1 (top-right):    left=1140, top=190   → center ~1300, ~240
-          leaf2 (bottom-right): left=1140, top=760   → center ~1300, ~820
-          leaf3 (bottom-left):  left=420,  top=760   → center ~580,  ~820
-          leaf4 (top-left):     left=420,  top=190   → center ~580,  ~240
-        Center node center: 960, 540; radius 110px
-        Line endpoints from center node edge to leaf center dot area.
-      */
-      #t1-ov-mind #leaf1 { left: 1140px; top: 172px; }
-      #t1-ov-mind #leaf2 { left: 1140px; top: 748px; }
-      #t1-ov-mind #leaf3 { left: 360px;  top: 748px; }
-      #t1-ov-mind #leaf4 { left: 360px;  top: 172px; }
-
-      #t1-ov-mind .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 6;
-        background: var(--vignette);
-      }
-      #t1-ov-mind .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 7;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-ov-mind" data-composition-id="t1-ov-mind" data-start="0" data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="grid"></div>
-
-      <div class="card-title" data-slot="title">The <em>Four Pillars</em> of Growth</div>
-
-      <!--
-        SVG lines from center (960,540) to each leaf center:
-          leaf1 center: ~1300, 242  → from center edge at ~(1070,463) to (1300,242)
-          leaf2 center: ~1300, 838  → from (1070,617) to (1300,838)
-          leaf3 center: ~580,  838  → from (850,617) to (580,838)
-          leaf4 center: ~580,  242  → from (850,463) to (580,242)
-        Slight offset from node circle edge (r≈110).
-      -->
-      <svg class="connectors" viewBox="0 0 1920 1080" width="1920" height="1080">
-        <line id="mind-l1" x1="1038" y1="463" x2="1300" y2="256" />
-        <line id="mind-l2" x1="1038" y1="617" x2="1300" y2="822" />
-        <line id="mind-l3" x1="882"  y1="617" x2="620"  y2="822" />
-        <line id="mind-l4" x1="882"  y1="463" x2="620"  y2="256" />
-      </svg>
-
-      <!-- Central node -->
-      <div class="center-node" id="mind-center">
-        <div class="center-label" data-slot="center">Your Business</div>
-      </div>
-
-      <!-- Leaf nodes -->
-      <div class="leaf" id="leaf1">
-        <div class="leaf-dot" id="mind-dot1"></div>
-        <div class="leaf-label" data-slot="leaf1">Content</div>
-        <div class="leaf-sub" data-slot="leaf1_sub">Build trust at scale</div>
-      </div>
-
-      <div class="leaf" id="leaf2">
-        <div class="leaf-dot" id="mind-dot2"></div>
-        <div class="leaf-label" data-slot="leaf2">Community</div>
-        <div class="leaf-sub" data-slot="leaf2_sub">Turn viewers into advocates</div>
-      </div>
-
-      <div class="leaf" id="leaf3">
-        <div class="leaf-dot" id="mind-dot3"></div>
-        <div class="leaf-label" data-slot="leaf3">Conversion</div>
-        <div class="leaf-sub" data-slot="leaf3_sub">Warm leads who already know you</div>
-      </div>
-
-      <div class="leaf" id="leaf4">
-        <div class="leaf-dot" id="mind-dot4"></div>
-        <div class="leaf-label" data-slot="leaf4">Capital</div>
-        <div class="leaf-sub" data-slot="leaf4_sub">Diversify revenue streams</div>
-      </div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-ov-mind{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-body);overflow:hidden}#t1-ov-mind .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-ov-mind .grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.45;-webkit-mask-image:radial-gradient(130% 110% at 50% 55%,#000 28%,transparent 76%);mask-image:radial-gradient(130% 110% at 50% 55%,#000 28%,transparent 76%)}#t1-ov-mind .card-title{position:absolute;left:0;right:0;top:68px;z-index:4;text-align:center;font-family:var(--font-display);font-weight:var(--wt-bold);font-size:var(--size-headline);letter-spacing:var(--track-snug);color:var(--white);text-shadow:var(--textglow);line-height:1.1}#t1-ov-mind .card-title em{font-style:normal;color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-mind .connectors{position:absolute;inset:0;z-index:2;overflow:visible;pointer-events:none}#t1-ov-mind .connectors line{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;opacity:.7;filter:drop-shadow(0 0 6px rgba(55,189,248,.5));stroke-dasharray:700;stroke-dashoffset:700}#t1-ov-mind .center-node{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass-bg-dark);border:2px solid rgba(var(--accent-rgb),.6);border-radius:50%;width:220px;height:220px;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-shadow),0 0 60px rgba(var(--accent-rgb),.32),inset 0 1px 0 var(--glass-hi);display:flex;align-items:center;justify-content:center;text-align:center}#t1-ov-mind .center-node .center-label{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:32px;color:var(--white);text-shadow:var(--textglow);letter-spacing:var(--track-snug);padding:0 18px}#t1-ov-mind .leaf{position:absolute;z-index:4;background:var(--glass-bg-dark);border:var(--stroke) solid var(--glass-border);border-radius:var(--radius);padding:24px 36px;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi);min-width:320px;text-align:center}#t1-ov-mind .leaf-dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px rgba(var(--accent-rgb),.85),0 0 34px rgba(var(--accent-rgb),.4);margin:0 auto 12px}#t1-ov-mind .leaf-label{font-family:var(--font-display);font-weight:var(--wt-semi);font-size:30px;color:var(--white);letter-spacing:var(--track-snug);line-height:1.25;margin-bottom:6px}#t1-ov-mind .leaf-sub{font-family:var(--font-body);font-size:22px;color:var(--text-dim);line-height:1.4}#t1-ov-mind #leaf1{left:1140px;top:172px}#t1-ov-mind #leaf2{left:1140px;top:748px}#t1-ov-mind #leaf3{left:360px;top:748px}#t1-ov-mind #leaf4{left:360px;top:172px}#t1-ov-mind .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--vignette)}#t1-ov-mind .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:7}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-ov-mind" data-composition-id="t1-ov-mind" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="grid"></div> <div class="card-title" data-slot="title">The <em>Four Pillars</em> of Growth</div> <svg class="connectors" viewBox="0 0 1920 1080" width="1920" height="1080"> <line id="mind-l1" x1="1038" y1="463" x2="1300" y2="256"/> <line id="mind-l2" x1="1038" y1="617" x2="1300" y2="822"/> <line id="mind-l3" x1="882" y1="617" x2="620" y2="822"/> <line id="mind-l4" x1="882" y1="463" x2="620" y2="256"/> </svg> <div class="center-node" id="mind-center"> <div class="center-label" data-slot="center">Your Business</div> </div> <div class="leaf" id="leaf1"> <div class="leaf-dot" id="mind-dot1"></div> <div class="leaf-label" data-slot="leaf1">Content</div> <div class="leaf-sub" data-slot="leaf1_sub">Build trust at scale</div> </div> <div class="leaf" id="leaf2"> <div class="leaf-dot" id="mind-dot2"></div> <div class="leaf-label" data-slot="leaf2">Community</div> <div class="leaf-sub" data-slot="leaf2_sub">Turn viewers into advocates</div> </div> <div class="leaf" id="leaf3"> <div class="leaf-dot" id="mind-dot3"></div> <div class="leaf-label" data-slot="leaf3">Conversion</div> <div class="leaf-sub" data-slot="leaf3_sub">Warm leads who already know you</div> </div> <div class="leaf" id="leaf4"> <div class="leaf-dot" id="mind-dot4"></div> <div class="leaf-label" data-slot="leaf4">Capital</div> <div class="leaf-sub" data-slot="leaf4_sub">Diversify revenue streams</div> </div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       /* grain flicker */
@@ -271,7 +75,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t1-ov-mind"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-ov-mind"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

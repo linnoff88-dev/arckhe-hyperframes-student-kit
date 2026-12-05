@@ -1,186 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier2 · lower-third · CARCKHÉSTRIP
-  A wide frosted-glass cARCKHÉtic letter-box strip spanning the full lower third.
-  Name is left-anchored in large display type; role sits below in dimmer body
-  type. The strip wipes in from the left edge and a hairline top/bottom edge
-  animate-draw. Transparent overlay — only the strip paints over footage.
-  Slots: name (~28 chars), role (~48 chars).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; background: transparent; }
-
-      #t2-lt-cine {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: transparent; overflow: hidden;
-        font-family: var(--font-display);
-      }
-
-      /* Localized bloom behind strip */
-      #t2-lt-cine .local-bloom {
-        position: absolute;
-        left: -60px; bottom: 110px;
-        width: 900px; height: 220px;
-        border-radius: 50%;
-        background: radial-gradient(ellipse at 35% 80%,
-          rgba(var(--accent-rgb), 0.22) 0%,
-          rgba(var(--accent-rgb), 0.06) 55%,
-          transparent 78%);
-        filter: blur(40px);
-        pointer-events: none;
-        z-index: 1;
-      }
-
-      /* The wide cARCKHÉtic strip */
-      #t2-lt-cine .strip {
-        position: absolute;
-        left: 0; bottom: 130px;
-        width: 900px;
-        padding: 26px 72px 24px 80px;
-        background: linear-gradient(90deg,
-          rgba(10, 14, 20, 0.82) 0%,
-          rgba(16, 22, 34, 0.68) 55%,
-          rgba(16, 22, 34, 0.32) 82%,
-          transparent 100%);
-        backdrop-filter: blur(18px) saturate(130%);
-        -webkit-backdrop-filter: blur(18px) saturate(130%);
-        z-index: 2;
-        /* clip-path used for wipe-in animation */
-        clip-path: inset(0 100% 0 0);
-      }
-
-      /* Top + bottom hairlines — drawn by SVG */
-      #t2-lt-cine .hairlines {
-        position: absolute;
-        left: 0; bottom: 130px;
-        width: 900px;
-        pointer-events: none;
-        z-index: 3;
-      }
-      #t2-lt-cine .hairlines .hl-top,
-      #t2-lt-cine .hairlines .hl-bot {
-        display: block;
-        height: 1.5px;
-        width: 100%;
-        background: linear-gradient(90deg,
-          rgba(var(--accent-rgb), 0.85) 0%,
-          rgba(var(--accent-rgb), 0.45) 45%,
-          rgba(var(--accent-rgb), 0.10) 75%,
-          transparent 100%);
-        box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.50);
-        transform-origin: left center;
-        transform: scaleX(0);
-      }
-      #t2-lt-cine .hairlines .hl-top {
-        position: absolute; top: 0;
-      }
-      #t2-lt-cine .hairlines .hl-bot {
-        position: absolute; bottom: 0;
-      }
-
-      /* Strip height proxy — so hairlines know the bottom offset */
-      #t2-lt-cine .strip-height-proxy {
-        position: absolute;
-        left: 0; bottom: 130px;
-        width: 900px; height: 96px;  /* matches strip content height */
-        pointer-events: none; visibility: hidden;
-      }
-
-      #t2-lt-cine .name {
-        font-family: var(--font-display);
-        font-weight: var(--wt-black);
-        font-size: 42px;
-        letter-spacing: var(--track-tight);
-        color: var(--white);
-        text-shadow: var(--textglow);
-        line-height: 1.08;
-        margin-bottom: 8px;
-        white-space: nowrap;
-      }
-
-      #t2-lt-cine .role {
-        font-family: var(--font-body);
-        font-weight: var(--wt-med);
-        font-size: 22px;
-        letter-spacing: 0.025em;
-        color: var(--text-dim);
-        line-height: 1.3;
-        white-space: nowrap;
-      }
-
-      /* Thin accent notch on the left edge */
-      #t2-lt-cine .strip::before {
-        content: "";
-        position: absolute;
-        left: 0; top: 0; bottom: 0;
-        width: 5px;
-        background: linear-gradient(180deg,
-          rgba(var(--accent-rgb), 0.95) 0%,
-          rgba(var(--accent-rgb), 0.55) 60%,
-          rgba(var(--accent-rgb), 0.10) 100%);
-        box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.70),
-                    0 0 32px rgba(var(--accent-rgb), 0.35);
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t2-lt-cine"
-         data-composition-id="t2-lt-cine"
-         data-start="0"
-         data-width="1920"
-         data-height="1080">
-
-      <div class="local-bloom"></div>
-
-      <div class="hairlines">
-        <span class="hl-top"></span>
-        <span class="hl-bot" style="bottom:-96px;"></span>
-      </div>
-
-      <div class="strip">
-        <div class="name" data-slot="name">Marcus J. Holloway</div>
-        <div class="role" data-slot="role">Lead AI Curriculum Designer · AIS Academy</div>
-      </div>
-
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0;background:0 0}#t2-lt-cine{position:absolute;inset:0;width:1920px;height:1080px;background:0 0;overflow:hidden;font-family:var(--font-display)}#t2-lt-cine .local-bloom{position:absolute;left:-60px;bottom:110px;width:900px;height:220px;border-radius:50%;background:radial-gradient(ellipse at 35% 80%,rgba(var(--accent-rgb),.22) 0,rgba(var(--accent-rgb),.06) 55%,transparent 78%);filter:blur(40px);pointer-events:none;z-index:1}#t2-lt-cine .strip{position:absolute;left:0;bottom:130px;width:900px;padding:26px 72px 24px 80px;background:linear-gradient(90deg,rgba(10,14,20,.82) 0,rgba(16,22,34,.68) 55%,rgba(16,22,34,.32) 82%,transparent 100%);backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%);z-index:2;clip-path:inset(0 100% 0 0)}#t2-lt-cine .hairlines{position:absolute;left:0;bottom:130px;width:900px;pointer-events:none;z-index:3}#t2-lt-cine .hairlines .hl-bot,#t2-lt-cine .hairlines .hl-top{display:block;height:1.5px;width:100%;background:linear-gradient(90deg,rgba(var(--accent-rgb),.85) 0,rgba(var(--accent-rgb),.45) 45%,rgba(var(--accent-rgb),.1) 75%,transparent 100%);box-shadow:0 0 8px rgba(var(--accent-rgb),.5);transform-origin:left center;transform:scaleX(0)}#t2-lt-cine .hairlines .hl-top{position:absolute;top:0}#t2-lt-cine .hairlines .hl-bot{position:absolute;bottom:0}#t2-lt-cine .strip-height-proxy{position:absolute;left:0;bottom:130px;width:900px;height:96px;pointer-events:none;visibility:hidden}#t2-lt-cine .name{font-family:var(--font-display);font-weight:var(--wt-black);font-size:42px;letter-spacing:var(--track-tight);color:var(--white);text-shadow:var(--textglow);line-height:1.08;margin-bottom:8px;white-space:nowrap}#t2-lt-cine .role{font-family:var(--font-body);font-weight:var(--wt-med);font-size:22px;letter-spacing:.025em;color:var(--text-dim);line-height:1.3;white-space:nowrap}#t2-lt-cine .strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,rgba(var(--accent-rgb),.95) 0,rgba(var(--accent-rgb),.55) 60%,rgba(var(--accent-rgb),.1) 100%);box-shadow:0 0 14px rgba(var(--accent-rgb),.7),0 0 32px rgba(var(--accent-rgb),.35)}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t2-lt-cine" data-composition-id="t2-lt-cine" data-start="0" data-width="1920" data-height="1080"> <div class="local-bloom"></div> <div class="hairlines"> <span class="hl-top"></span> <span class="hl-bot" style="bottom:-96px"></span> </div> <div class="strip"> <div class="name" data-slot="name">Marcus J. Holloway</div> <div class="role" data-slot="role">Lead AI Curriculum Designer · AIS Academy</div> </div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       /* bloom fades in */
@@ -214,7 +63,45 @@
 
       tl.set({}, {}, 7);
 
-      window.__timelines["t2-lt-cine"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t2-lt-cine"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

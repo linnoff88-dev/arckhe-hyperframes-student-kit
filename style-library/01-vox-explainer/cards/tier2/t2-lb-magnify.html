@@ -1,153 +1,35 @@
-<!doctype html>
-<!--
-  VOX EXPLAINER · tier2 · label — MAGNIFIER LENS  (t2-lb-mag)
-  TRANSPARENT OVERLAY. A circular ink-ring lens with a rounded-rect handle
-  (rotated, at lower-right of the circle — NOT an arrow). The `term` appears
-  enlarged "through" the lens (inside the circle, ink Fraunces). `detail`
-  beneath the lens. Lens scales in from small with
-  back.out; term sharpens inside.
-  Slots: term (~22 chars), detail (~70 chars).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; background: transparent; }
-
-      #t2-lb-mag {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: transparent; font-family: var(--font-display);
-      }
-
-      /* ── OUTER WRAP ──────────────────────────────────────────────────── */
-      #t2-lb-mag .wrap {
-        position: absolute; left: 150px; top: 310px; width: 760px;
-      }
-      /* ── LENS ASSEMBLY ────────────────────────────────────────────────
-         Lens = circle (ink ring) + handle (rounded rect, rotated) stacked
-         in a relative container so the whole thing scales as a unit.       */
-      #t2-lb-mag .lens-assy {
-        position: relative;
-        /* width/height sized to hold circle + handle protrusion */
-        width: 340px;
-        height: 380px;
-        transform-origin: center center;
-      }
-
-      /* Circular lens ring — pure border circle, transparent fill so the
-         page behind shows through. Yellow paper tint inside to hint "glass". */
-      #t2-lb-mag .lens-ring {
-        position: absolute;
-        top: 0; left: 0;
-        width: 300px; height: 300px;
-        border-radius: 50%;
-        border: 7px solid var(--ink);
-        /* subtle warm glass tint inside */
-        background: rgba(239, 233, 220, 0.78);
-        box-sizing: border-box;
-        overflow: hidden; /* clip the term text to the circle */
-        display: flex; align-items: center; justify-content: center;
-        /* slight yellow highlight rim for the "lens" effect */
-        box-shadow:
-          0 0 0 3px rgba(55, 189, 248, 0.55),
-          inset 0 2px 18px rgba(55, 189, 248, 0.20);
-      }
-
-      /* Term text — enlarged, inside the lens */
-      #t2-lb-mag .term {
-        font-family: var(--font-display);
-        font-weight: var(--wt-black);
-        font-size: 48px;
-        letter-spacing: var(--track-tight);
-        color: var(--ink);
-        text-align: center;
-        line-height: 1.1;
-        padding: 0 18px;
-      }
-
-      /* Handle — a rounded rect, rotated ~42deg, positioned at lower-right
-         of the circle. NOT an arrowhead — just a bar. */
-      #t2-lb-mag .lens-handle {
-        position: absolute;
-        /* bottom-right of the 300×300 circle; offset to make it protrude */
-        top: 238px; left: 238px;
-        width: 110px; height: 18px;
-        border-radius: 9px;
-        background: var(--ink);
-        transform: rotate(42deg);
-        transform-origin: left center;
-      }
-
-      /* ── DETAIL ──────────────────────────────────────────────────────── */
-      #t2-lb-mag .detail {
-        margin-top: 20px;
-        font-family: var(--font-label);
-        font-weight: var(--wt-reg);
-        font-size: var(--size-body);
-        line-height: 1.4;
-        color: var(--ink);
-        background: rgba(239, 233, 220, 0.92);
-        padding: 10px 16px;
-        display: inline-block;
-        max-width: 620px;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t2-lb-mag"
-         data-composition-id="t2-lb-mag"
-         data-start="0"
-         data-width="1920"
-         data-height="1080">
-
-      <div class="wrap">
-
-        <div class="lens-assy">
-          <div class="lens-ring">
-            <div class="term" data-slot="term">feedback loop</div>
-          </div>
-          <div class="lens-handle"></div>
-        </div>
-
-        <div class="detail" data-slot="detail">Output becomes input — the system amplifies itself until an external brake kicks in.</div>
-      </div>
-
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0;background:0 0}#t2-lb-mag{position:absolute;inset:0;width:1920px;height:1080px;background:0 0;font-family:var(--font-display)}#t2-lb-mag .wrap{position:absolute;left:150px;top:310px;width:760px}#t2-lb-mag .lens-assy{position:relative;width:340px;height:380px;transform-origin:center center}#t2-lb-mag .lens-ring{position:absolute;top:0;left:0;width:300px;height:300px;border-radius:50%;border:7px solid var(--ink);background:rgba(239,233,220,.78);box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(55,189,248,.55),inset 0 2px 18px rgba(55,189,248,.2)}#t2-lb-mag .term{font-family:var(--font-display);font-weight:var(--wt-black);font-size:48px;letter-spacing:var(--track-tight);color:var(--ink);text-align:center;line-height:1.1;padding:0 18px}#t2-lb-mag .lens-handle{position:absolute;top:238px;left:238px;width:110px;height:18px;border-radius:9px;background:var(--ink);transform:rotate(42deg);transform-origin:left center}#t2-lb-mag .detail{margin-top:20px;font-family:var(--font-label);font-weight:var(--wt-reg);font-size:var(--size-body);line-height:1.4;color:var(--ink);background:rgba(239,233,220,.92);padding:10px 16px;display:inline-block;max-width:620px}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t2-lb-mag" data-composition-id="t2-lb-mag" data-start="0" data-width="1920" data-height="1080"> <div class="wrap"> <div class="lens-assy"> <div class="lens-ring"> <div class="term" data-slot="term">feedback loop</div> </div> <div class="lens-handle"></div> </div> <div class="detail" data-slot="detail">Output becomes input — the system amplifies itself until an external brake kicks in.</div> </div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
 
@@ -181,7 +63,45 @@
 
       .set({}, {}, 7);
 
-      window.__timelines["t2-lb-mag"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t2-lb-mag"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

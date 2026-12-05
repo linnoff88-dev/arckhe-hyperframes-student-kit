@@ -1,247 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · overview · 2×2 QUADRANT MATRIX
-  Full-screen takeover. Glowing x/y axes draw in; four quadrant labels; a
-  named item appears in each quadrant with a glowing dot.
-  Slots: title, x_lo (left x-axis label), x_hi (right), y_lo (bottom), y_hi (top),
-         q_tl (top-left item), q_tr (top-right item), q_bl (bottom-left), q_br (bottom-right).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-ov-matrix {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-display); overflow: hidden;
-      }
-
-      /* Ambience */
-      #t1-ov-matrix .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      #t1-ov-matrix .grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size); opacity: 0.38;
-        -webkit-mask-image: radial-gradient(120% 110% at 50% 50%, #000 28%, transparent 72%);
-                mask-image: radial-gradient(120% 110% at 50% 50%, #000 28%, transparent 72%);
-      }
-
-      /* Title */
-      #t1-ov-matrix .title-row {
-        position: absolute; left: 0; right: 0; top: 60px; text-align: center; z-index: 4;
-      }
-      #t1-ov-matrix .title {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: var(--size-title); letter-spacing: var(--track-snug); line-height: 1.06;
-        color: var(--white); text-shadow: var(--textglow);
-        max-width: 1400px; margin: 0 auto;
-      }
-      #t1-ov-matrix .title em {
-        font-style: normal; color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* Matrix canvas */
-      #t1-ov-matrix .matrix-wrap {
-        position: absolute;
-        left: 240px; right: 240px; top: 185px; bottom: 100px;
-        z-index: 4;
-      }
-
-      /* SVG axes drawn by GSAP */
-      #t1-ov-matrix .axes-svg {
-        position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
-        pointer-events: none; z-index: 2;
-      }
-      #t1-ov-matrix .axis-line {
-        stroke: rgba(var(--accent-rgb), 0.55);
-        stroke-width: 1.5;
-        filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.40));
-        stroke-dasharray: 1400;
-        stroke-dashoffset: 1400;
-      }
-      /* Tick marks */
-      #t1-ov-matrix .tick {
-        stroke: rgba(var(--accent-rgb), 0.35);
-        stroke-width: 1;
-      }
-
-      /* Axis labels */
-      #t1-ov-matrix .axis-label {
-        position: absolute;
-        font-family: var(--font-mono); font-size: var(--size-label); font-weight: var(--wt-bold);
-        letter-spacing: var(--track-wide); text-transform: uppercase;
-        color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-      #t1-ov-matrix .lbl-x-lo { bottom: -60px; left: 0; }
-      #t1-ov-matrix .lbl-x-hi { bottom: -60px; right: 0; text-align: right; }
-      #t1-ov-matrix .lbl-y-lo {
-        left: -200px; bottom: 0;
-        writing-mode: vertical-rl; transform: rotate(180deg);
-        text-align: left;
-      }
-      #t1-ov-matrix .lbl-y-hi {
-        left: -200px; top: 0;
-        writing-mode: vertical-rl; transform: rotate(180deg);
-        text-align: right;
-      }
-
-      /* Quadrant items */
-      #t1-ov-matrix .q-item {
-        position: absolute;
-        display: flex; flex-direction: column; align-items: center; gap: 14px;
-      }
-      #t1-ov-matrix .q-dot {
-        width: 18px; height: 18px; border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 20px rgba(var(--accent-rgb),0.70), 0 0 50px rgba(var(--accent-rgb),0.30);
-        flex-shrink: 0;
-      }
-      #t1-ov-matrix .q-item.alt .q-dot {
-        background: var(--accent-2);
-        box-shadow: 0 0 20px rgba(var(--accent2-rgb),0.70), 0 0 50px rgba(var(--accent2-rgb),0.30);
-      }
-      #t1-ov-matrix .q-chip {
-        background: var(--glass-bg-dark);
-        border: var(--stroke) solid var(--glass-border);
-        border-radius: var(--radius-sm);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        padding: 16px 30px;
-        font-family: var(--font-body); font-weight: var(--wt-semi);
-        font-size: 26px; color: var(--text); text-align: center;
-        position: relative; overflow: hidden;
-        box-shadow: var(--glass-shadow);
-      }
-      #t1-ov-matrix .q-chip::before {
-        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, var(--glass-hi) 30%, var(--glass-hi) 70%, transparent);
-      }
-
-      /* Quadrant position helpers — percentages within .matrix-wrap */
-      /* TL: x in 20-44%, y in 12-40% */
-      #t1-ov-matrix .q-tl { left: 10%;  top: 10%;  }
-      /* TR: x 56-78%, y 12-40% */
-      #t1-ov-matrix .q-tr { right: 8%;  top: 10%;  align-items: flex-end; }
-      /* BL: x 10-44%, y 58-82% */
-      #t1-ov-matrix .q-bl { left: 10%;  bottom: 16%; }
-      /* BR: x 56-78%, y 58-82% */
-      #t1-ov-matrix .q-br { right: 8%;  bottom: 16%; align-items: flex-end; }
-
-      /* Quadrant dim backgrounds */
-      #t1-ov-matrix .q-bg {
-        position: absolute; border-radius: var(--radius);
-        background: rgba(255,255,255,0.02);
-        border: 1px solid rgba(255,255,255,0.05);
-      }
-      #t1-ov-matrix .q-bg-tl { left: 0;   top: 0;   width: 48%; height: 48%; }
-      #t1-ov-matrix .q-bg-tr { right: 0;  top: 0;   width: 48%; height: 48%; }
-      #t1-ov-matrix .q-bg-bl { left: 0;   bottom: 0; width: 48%; height: 48%; }
-      #t1-ov-matrix .q-bg-br { right: 0;  bottom: 0; width: 48%; height: 48%; }
-
-      #t1-ov-matrix .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 6;
-        background: var(--vignette);
-      }
-      #t1-ov-matrix .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 7;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-ov-matrix" data-composition-id="t1-ov-matrix" data-start="0" data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="grid"></div>
-
-      <div class="title-row">
-        <div class="title" data-slot="title">Positioning the <em>Options</em></div>
-      </div>
-
-      <div class="matrix-wrap" id="mat-wrap">
-        <!-- Quadrant backgrounds -->
-        <div class="q-bg q-bg-tl"></div>
-        <div class="q-bg q-bg-tr"></div>
-        <div class="q-bg q-bg-bl"></div>
-        <div class="q-bg q-bg-br"></div>
-
-        <!-- SVG axes -->
-        <svg class="axes-svg" viewBox="0 0 1440 780" preserveAspectRatio="none">
-          <!-- Horizontal axis -->
-          <line class="axis-line" id="ax-x" x1="0" y1="390" x2="1440" y2="390"/>
-          <!-- Vertical axis -->
-          <line class="axis-line" id="ax-y" x1="720" y1="0" x2="720" y2="780"/>
-          <!-- Arrow heads -->
-          <polygon points="1440,390 1418,378 1418,402" fill="rgba(55,189,248,0.55)" filter="drop-shadow(0 0 6px rgba(55,189,248,0.5))"/>
-          <polygon points="720,0 708,22 732,22" fill="rgba(55,189,248,0.55)" filter="drop-shadow(0 0 6px rgba(55,189,248,0.5))"/>
-        </svg>
-
-        <!-- Axis labels -->
-        <div class="axis-label lbl-x-lo" data-slot="x_lo">Low Risk</div>
-        <div class="axis-label lbl-x-hi" data-slot="x_hi">High Risk</div>
-        <div class="axis-label lbl-y-lo" data-slot="y_lo">Low Return</div>
-        <div class="axis-label lbl-y-hi" data-slot="y_hi">High Return</div>
-
-        <!-- Quadrant items -->
-        <div class="q-item q-tl" id="mat-q-tl">
-          <div class="q-dot"></div>
-          <div class="q-chip" data-slot="q_tl">Index Funds</div>
-        </div>
-        <div class="q-item q-tr alt" id="mat-q-tr">
-          <div class="q-dot"></div>
-          <div class="q-chip" data-slot="q_tr">Venture Bets</div>
-        </div>
-        <div class="q-item q-bl" id="mat-q-bl">
-          <div class="q-dot"></div>
-          <div class="q-chip" data-slot="q_bl">Savings Account</div>
-        </div>
-        <div class="q-item q-br" id="mat-q-br">
-          <div class="q-dot"></div>
-          <div class="q-chip" data-slot="q_br">Penny Stocks</div>
-        </div>
-      </div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-ov-matrix{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-display);overflow:hidden}#t1-ov-matrix .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-ov-matrix .grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.38;-webkit-mask-image:radial-gradient(120% 110% at 50% 50%,#000 28%,transparent 72%);mask-image:radial-gradient(120% 110% at 50% 50%,#000 28%,transparent 72%)}#t1-ov-matrix .title-row{position:absolute;left:0;right:0;top:60px;text-align:center;z-index:4}#t1-ov-matrix .title{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:var(--size-title);letter-spacing:var(--track-snug);line-height:1.06;color:var(--white);text-shadow:var(--textglow);max-width:1400px;margin:0 auto}#t1-ov-matrix .title em{font-style:normal;color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-matrix .matrix-wrap{position:absolute;left:240px;right:240px;top:185px;bottom:100px;z-index:4}#t1-ov-matrix .axes-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}#t1-ov-matrix .axis-line{stroke:rgba(var(--accent-rgb),0.55);stroke-width:1.5;filter:drop-shadow(0 0 8px rgba(var(--accent-rgb), .4));stroke-dasharray:1400;stroke-dashoffset:1400}#t1-ov-matrix .tick{stroke:rgba(var(--accent-rgb),0.35);stroke-width:1}#t1-ov-matrix .axis-label{position:absolute;font-family:var(--font-mono);font-size:var(--size-label);font-weight:var(--wt-bold);letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-matrix .lbl-x-lo{bottom:-60px;left:0}#t1-ov-matrix .lbl-x-hi{bottom:-60px;right:0;text-align:right}#t1-ov-matrix .lbl-y-lo{left:-200px;bottom:0;writing-mode:vertical-rl;transform:rotate(180deg);text-align:left}#t1-ov-matrix .lbl-y-hi{left:-200px;top:0;writing-mode:vertical-rl;transform:rotate(180deg);text-align:right}#t1-ov-matrix .q-item{position:absolute;display:flex;flex-direction:column;align-items:center;gap:14px}#t1-ov-matrix .q-dot{width:18px;height:18px;border-radius:50%;background:var(--accent);box-shadow:0 0 20px rgba(var(--accent-rgb),.7),0 0 50px rgba(var(--accent-rgb),.3);flex-shrink:0}#t1-ov-matrix .q-item.alt .q-dot{background:var(--accent-2);box-shadow:0 0 20px rgba(var(--accent2-rgb),.7),0 0 50px rgba(var(--accent2-rgb),.3)}#t1-ov-matrix .q-chip{background:var(--glass-bg-dark);border:var(--stroke) solid var(--glass-border);border-radius:var(--radius-sm);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);padding:16px 30px;font-family:var(--font-body);font-weight:var(--wt-semi);font-size:26px;color:var(--text);text-align:center;position:relative;overflow:hidden;box-shadow:var(--glass-shadow)}#t1-ov-matrix .q-chip::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-hi) 30%,var(--glass-hi) 70%,transparent)}#t1-ov-matrix .q-tl{left:10%;top:10%}#t1-ov-matrix .q-tr{right:8%;top:10%;align-items:flex-end}#t1-ov-matrix .q-bl{left:10%;bottom:16%}#t1-ov-matrix .q-br{right:8%;bottom:16%;align-items:flex-end}#t1-ov-matrix .q-bg{position:absolute;border-radius:var(--radius);background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05)}#t1-ov-matrix .q-bg-tl{left:0;top:0;width:48%;height:48%}#t1-ov-matrix .q-bg-tr{right:0;top:0;width:48%;height:48%}#t1-ov-matrix .q-bg-bl{left:0;bottom:0;width:48%;height:48%}#t1-ov-matrix .q-bg-br{right:0;bottom:0;width:48%;height:48%}#t1-ov-matrix .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--vignette)}#t1-ov-matrix .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:7}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-ov-matrix" data-composition-id="t1-ov-matrix" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="grid"></div> <div class="title-row"> <div class="title" data-slot="title">Positioning the <em>Options</em></div> </div> <div class="matrix-wrap" id="mat-wrap"> <div class="q-bg q-bg-tl"></div> <div class="q-bg q-bg-tr"></div> <div class="q-bg q-bg-bl"></div> <div class="q-bg q-bg-br"></div> <svg class="axes-svg" viewBox="0 0 1440 780" preserveAspectRatio="none"> <line class="axis-line" id="ax-x" x1="0" y1="390" x2="1440" y2="390"/> <line class="axis-line" id="ax-y" x1="720" y1="0" x2="720" y2="780"/> <polygon points="1440,390 1418,378 1418,402" fill="rgba(55,189,248,0.55)" filter="drop-shadow(0 0 6px rgba(55,189,248,0.5))"/> <polygon points="720,0 708,22 732,22" fill="rgba(55,189,248,0.55)" filter="drop-shadow(0 0 6px rgba(55,189,248,0.5))"/> </svg> <div class="axis-label lbl-x-lo" data-slot="x_lo">Low Risk</div> <div class="axis-label lbl-x-hi" data-slot="x_hi">High Risk</div> <div class="axis-label lbl-y-lo" data-slot="y_lo">Low Return</div> <div class="axis-label lbl-y-hi" data-slot="y_hi">High Return</div> <div class="q-item q-tl" id="mat-q-tl"> <div class="q-dot"></div> <div class="q-chip" data-slot="q_tl">Index Funds</div> </div> <div class="q-item q-tr alt" id="mat-q-tr"> <div class="q-dot"></div> <div class="q-chip" data-slot="q_tr">Venture Bets</div> </div> <div class="q-item q-bl" id="mat-q-bl"> <div class="q-dot"></div> <div class="q-chip" data-slot="q_bl">Savings Account</div> </div> <div class="q-item q-br" id="mat-q-br"> <div class="q-dot"></div> <div class="q-chip" data-slot="q_br">Penny Stocks</div> </div> </div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       /* grain flicker */
@@ -280,7 +68,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t1-ov-matrix"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-ov-matrix"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

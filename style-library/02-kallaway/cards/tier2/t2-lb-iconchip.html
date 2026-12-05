@@ -1,178 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier2 · label · ICON CHIP
-  A compact glass chip: glowing outlined SVG icon on the left, `term` heading
-  + `detail` sub-label stacked on the right. Accent-edge glow. Right side anchor.
-  Slots: term (~24 chars — short heading), detail (~48 chars — supporting line).
-  Icon: a simple lightning bolt (universally legible at small size, no circles/arrows).
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; background: transparent; }
-
-      #t2-lb-icon {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: transparent; overflow: hidden;
-        font-family: var(--font-display);
-      }
-
-      /* Localized glow — right side */
-      #t2-lb-icon .local-glow {
-        position: absolute; right: 60px; top: 380px;
-        width: 480px; height: 320px; border-radius: 50%;
-        background: radial-gradient(ellipse at 50% 50%,
-          rgba(var(--accent-rgb), 0.24) 0%,
-          rgba(var(--accent-rgb), 0.07) 52%,
-          transparent 76%);
-        filter: blur(36px);
-        pointer-events: none;
-      }
-
-      /* Chip — right anchor */
-      #t2-lb-icon .chip {
-        position: absolute; right: 80px; top: 408px;
-        display: flex; align-items: center; gap: 0;
-        background: var(--glass-bg-dark);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        border: 1.5px solid var(--glass-border);
-        border-top: 1.5px solid var(--glass-hi);
-        box-shadow: var(--glass-shadow),
-                    0 0 30px rgba(var(--accent-rgb), 0.22),
-                    inset 0 0 0 1px rgba(var(--accent-rgb), 0.08);
-        border-radius: var(--radius-sm);
-        overflow: hidden;
-        min-width: 380px;
-      }
-
-      /* Top neon rim */
-      #t2-lb-icon .chip::before {
-        content: "";
-        position: absolute; left: 0; right: 0; top: 0; height: 1.5px;
-        background: linear-gradient(90deg,
-          transparent 0%, rgba(var(--accent-rgb), 0.70) 50%, transparent 100%);
-        box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.48);
-      }
-
-      /* Icon tile — left panel */
-      #t2-lb-icon .icon-tile {
-        width: 80px; flex-shrink: 0;
-        display: flex; align-items: center; justify-content: center;
-        padding: 24px 0;
-        background: rgba(var(--accent-rgb), 0.06);
-        border-right: 1px solid rgba(var(--accent-rgb), 0.18);
-        position: relative;
-      }
-
-      /* Subtle vertical rim on the right edge of the icon tile */
-      #t2-lb-icon .icon-tile::after {
-        content: "";
-        position: absolute; right: 0; top: 10%; bottom: 10%; width: 1px;
-        background: linear-gradient(180deg,
-          transparent 0%, rgba(var(--accent-rgb), 0.55) 50%, transparent 100%);
-        box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.35);
-      }
-
-      /* Icon SVG */
-      #t2-lb-icon .icon-svg {
-        width: 36px; height: 36px;
-        overflow: visible;
-        filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.70))
-                drop-shadow(0 0 3px rgba(255,255,255,0.30));
-      }
-
-      #t2-lb-icon .icon-path {
-        fill: none;
-        stroke: var(--accent);
-        stroke-width: 2px;
-        stroke-linejoin: round;
-        stroke-linecap: round;
-      }
-
-      /* Text block */
-      #t2-lb-icon .text-block {
-        padding: 22px 26px 20px 22px;
-        display: flex; flex-direction: column; gap: 5px;
-        flex: 1;
-      }
-
-      #t2-lb-icon .term {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: 28px; letter-spacing: var(--track-tight);
-        color: var(--white); text-shadow: var(--textglow);
-        line-height: 1.2;
-      }
-
-      #t2-lb-icon .detail {
-        font-family: var(--font-body); font-weight: var(--wt-reg);
-        font-size: 19px; line-height: 1.45;
-        color: var(--text-dim);
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t2-lb-icon" data-composition-id="t2-lb-icon" data-start="0" data-width="1920" data-height="1080">
-      <div class="local-glow"></div>
-
-      <div class="chip">
-        <!-- Icon tile — lightning bolt, outlined, accent-colored -->
-        <div class="icon-tile">
-          <!--
-            Lightning bolt path: simple chevron-down shape pointing right,
-            drawn with stroke so it looks edge-lit / outlined. No fills.
-            Stroke-dasharray animates to draw the bolt in.
-          -->
-          <svg class="icon-svg" viewBox="0 0 36 36" aria-hidden="true">
-            <path class="icon-path"
-              d="M21 3 L12 20 L18 20 L15 33 L24 16 L18 16 Z"
-              stroke-dasharray="80" stroke-dashoffset="80" />
-          </svg>
-        </div>
-
-        <!-- Text -->
-        <div class="text-block">
-          <div class="term" data-slot="term">Instant Inference</div>
-          <div class="detail" data-slot="detail">Sub-100ms response, streamed to the user in real time.</div>
-        </div>
-      </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0;background:0 0}#t2-lb-icon{position:absolute;inset:0;width:1920px;height:1080px;background:0 0;overflow:hidden;font-family:var(--font-display)}#t2-lb-icon .local-glow{position:absolute;right:60px;top:380px;width:480px;height:320px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(var(--accent-rgb),.24) 0,rgba(var(--accent-rgb),.07) 52%,transparent 76%);filter:blur(36px);pointer-events:none}#t2-lb-icon .chip{position:absolute;right:80px;top:408px;display:flex;align-items:center;gap:0;background:var(--glass-bg-dark);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1.5px solid var(--glass-border);border-top:1.5px solid var(--glass-hi);box-shadow:var(--glass-shadow),0 0 30px rgba(var(--accent-rgb),.22),inset 0 0 0 1px rgba(var(--accent-rgb),.08);border-radius:var(--radius-sm);overflow:hidden;min-width:380px}#t2-lb-icon .chip::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;background:linear-gradient(90deg,transparent 0,rgba(var(--accent-rgb),.7) 50%,transparent 100%);box-shadow:0 0 10px rgba(var(--accent-rgb),.48)}#t2-lb-icon .icon-tile{width:80px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:24px 0;background:rgba(var(--accent-rgb),.06);border-right:1px solid rgba(var(--accent-rgb),.18);position:relative}#t2-lb-icon .icon-tile::after{content:"";position:absolute;right:0;top:10%;bottom:10%;width:1px;background:linear-gradient(180deg,transparent 0,rgba(var(--accent-rgb),.55) 50%,transparent 100%);box-shadow:0 0 6px rgba(var(--accent-rgb),.35)}#t2-lb-icon .icon-svg{width:36px;height:36px;overflow:visible;filter:drop-shadow(0 0 8px rgba(var(--accent-rgb), .7)) drop-shadow(0 0 3px rgba(255,255,255,.3))}#t2-lb-icon .icon-path{fill:none;stroke:var(--accent);stroke-width:2px;stroke-linejoin:round;stroke-linecap:round}#t2-lb-icon .text-block{padding:22px 26px 20px 22px;display:flex;flex-direction:column;gap:5px;flex:1}#t2-lb-icon .term{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:28px;letter-spacing:var(--track-tight);color:var(--white);text-shadow:var(--textglow);line-height:1.2}#t2-lb-icon .detail{font-family:var(--font-body);font-weight:var(--wt-reg);font-size:19px;line-height:1.45;color:var(--text-dim)}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t2-lb-icon" data-composition-id="t2-lb-icon" data-start="0" data-width="1920" data-height="1080"> <div class="local-glow"></div> <div class="chip"> <div class="icon-tile"> <svg class="icon-svg" viewBox="0 0 36 36" aria-hidden="true"> <path class="icon-path" d="M21 3 L12 20 L18 20 L15 33 L24 16 L18 16 Z" stroke-dasharray="80" stroke-dashoffset="80"/> </svg> </div> <div class="text-block"> <div class="term" data-slot="term">Instant Inference</div> <div class="detail" data-slot="detail">Sub-100ms response, streamed to the user in real time.</div> </div> </div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       const COMP = "#t2-lb-icon";
@@ -223,7 +80,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t2-lb-icon"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t2-lb-icon"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

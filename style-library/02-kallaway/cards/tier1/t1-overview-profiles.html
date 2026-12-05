@@ -1,241 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · overview · PROFILES
-  Full-screen takeover. Three profile cards in a row — each with a glowing
-  avatar circle, name, and role. Cards spring in staggered; title glides first.
-  The avatar circles glow with a blue neon rim. Accent highlights on the
-  middle card.
-  Slots: title, p1_name, p1_role, p2_name, p2_role, p3_name, p3_role.
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-ov-prof {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-display); overflow: hidden;
-      }
-
-      #t1-ov-prof .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      #t1-ov-prof .grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size); opacity: 0.42;
-        -webkit-mask-image: radial-gradient(130% 100% at 50% 58%, #000 30%, transparent 76%);
-                mask-image: radial-gradient(130% 100% at 50% 58%, #000 30%, transparent 76%);
-      }
-
-      /* Title */
-      #t1-ov-prof .title-row {
-        position: absolute; left: 0; right: 0; top: 88px; text-align: center; z-index: 4;
-      }
-      #t1-ov-prof .title {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: var(--size-title); letter-spacing: var(--track-snug); line-height: 1.06;
-        color: var(--white); text-shadow: var(--textglow);
-        max-width: 1400px; margin: 0 auto;
-      }
-      #t1-ov-prof .title em {
-        font-style: normal; color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* Profile card row */
-      #t1-ov-prof .cards {
-        position: absolute; left: 160px; right: 160px; top: 260px; bottom: 80px;
-        display: flex; gap: 60px; align-items: center; justify-content: center; z-index: 4;
-      }
-
-      /* Individual profile glass card */
-      #t1-ov-prof .pcard {
-        flex: 1;
-        background: var(--glass-bg-dark);
-        border: var(--stroke) solid var(--glass-border);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--glass-shadow);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        padding: 60px 52px 56px;
-        display: flex; flex-direction: column; align-items: center; gap: 0;
-        position: relative; overflow: hidden;
-        text-align: center;
-      }
-      /* Top hairline */
-      #t1-ov-prof .pcard::before {
-        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, var(--glass-hi) 30%, var(--glass-hi) 70%, transparent);
-      }
-
-      /* Featured (middle) card */
-      #t1-ov-prof .pcard.featured {
-        border-color: rgba(var(--accent-rgb), 0.38);
-        box-shadow: var(--glass-shadow), 0 0 80px rgba(var(--accent-rgb), 0.22);
-      }
-
-      /* Avatar circle */
-      #t1-ov-prof .avatar-ring {
-        width: 160px; height: 160px; border-radius: 50%; margin-bottom: 38px; flex-shrink: 0;
-        position: relative;
-        /* The glow ring */
-        box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.50),
-                    0 0 28px rgba(var(--accent-rgb), 0.30),
-                    0 0 70px rgba(var(--accent-rgb), 0.14);
-      }
-      #t1-ov-prof .avatar-ring .avatar-fill {
-        position: absolute; inset: 0; border-radius: 50%;
-        background: radial-gradient(circle at 38% 30%,
-          rgba(255,255,255,0.18) 0%,
-          rgba(var(--accent-rgb), 0.22) 40%,
-          rgba(var(--canvas-deep), 0.85) 100%);
-        border: var(--stroke) solid rgba(var(--accent-rgb), 0.45);
-        display: flex; align-items: center; justify-content: center;
-      }
-      #t1-ov-prof .avatar-ring .avatar-fill svg {
-        width: 72px; height: 72px; stroke: rgba(var(--accent-rgb), 0.80); fill: none; stroke-width: 1.4;
-        filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.50));
-      }
-
-      /* Featured avatar — brighter glow */
-      #t1-ov-prof .pcard.featured .avatar-ring {
-        box-shadow: 0 0 0 2px var(--accent),
-                    0 0 36px rgba(var(--accent-rgb), 0.50),
-                    0 0 100px rgba(var(--accent-rgb), 0.24);
-      }
-
-      /* Name */
-      #t1-ov-prof .pname {
-        font-family: var(--font-display); font-weight: var(--wt-black);
-        font-size: 50px; letter-spacing: var(--track-snug); line-height: 1.1;
-        color: var(--white); text-shadow: var(--textglow);
-        margin-bottom: 16px;
-      }
-      #t1-ov-prof .pcard.featured .pname {
-        color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* Role */
-      #t1-ov-prof .prole {
-        font-family: var(--font-body); font-weight: var(--wt-med);
-        font-size: 28px; line-height: 1.5;
-        color: var(--text-dim);
-        padding: 0 12px;
-      }
-
-      /* Divider line between name and role */
-      #t1-ov-prof .pdivider {
-        width: 52px; height: 2px; border-radius: 2px; margin: 22px auto 22px;
-        background: rgba(var(--accent-rgb), 0.50);
-        box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.35);
-      }
-
-      #t1-ov-prof .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 6;
-        background: var(--vignette);
-      }
-      #t1-ov-prof .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 7;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-ov-prof" data-composition-id="t1-ov-prof" data-start="0" data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="grid"></div>
-
-      <div class="title-row">
-        <div class="title" data-slot="title">Meet the <em>Team</em></div>
-      </div>
-
-      <div class="cards">
-        <!-- Profile 1 -->
-        <div class="pcard" id="prof-c1">
-          <div class="avatar-ring">
-            <div class="avatar-fill">
-              <svg viewBox="0 0 72 72">
-                <circle cx="36" cy="28" r="14"/>
-                <path d="M10 64 C10 46 62 46 62 64"/>
-              </svg>
-            </div>
-          </div>
-          <div class="pname" data-slot="p1_name">Sarah Chen</div>
-          <div class="pdivider"></div>
-          <div class="prole" data-slot="p1_role">Head of Product Strategy</div>
-        </div>
-
-        <!-- Profile 2 — featured -->
-        <div class="pcard featured" id="prof-c2">
-          <div class="avatar-ring">
-            <div class="avatar-fill">
-              <svg viewBox="0 0 72 72">
-                <circle cx="36" cy="28" r="14"/>
-                <path d="M10 64 C10 46 62 46 62 64"/>
-              </svg>
-            </div>
-          </div>
-          <div class="pname" data-slot="p2_name">Marcus Reid</div>
-          <div class="pdivider"></div>
-          <div class="prole" data-slot="p2_role">Founder & CEO</div>
-        </div>
-
-        <!-- Profile 3 -->
-        <div class="pcard" id="prof-c3">
-          <div class="avatar-ring">
-            <div class="avatar-fill">
-              <svg viewBox="0 0 72 72">
-                <circle cx="36" cy="28" r="14"/>
-                <path d="M10 64 C10 46 62 46 62 64"/>
-              </svg>
-            </div>
-          </div>
-          <div class="pname" data-slot="p3_name">Priya Nair</div>
-          <div class="pdivider"></div>
-          <div class="prole" data-slot="p3_role">Lead Engineer</div>
-        </div>
-      </div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-ov-prof{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-display);overflow:hidden}#t1-ov-prof .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-ov-prof .grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.42;-webkit-mask-image:radial-gradient(130% 100% at 50% 58%,#000 30%,transparent 76%);mask-image:radial-gradient(130% 100% at 50% 58%,#000 30%,transparent 76%)}#t1-ov-prof .title-row{position:absolute;left:0;right:0;top:88px;text-align:center;z-index:4}#t1-ov-prof .title{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:var(--size-title);letter-spacing:var(--track-snug);line-height:1.06;color:var(--white);text-shadow:var(--textglow);max-width:1400px;margin:0 auto}#t1-ov-prof .title em{font-style:normal;color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-prof .cards{position:absolute;left:160px;right:160px;top:260px;bottom:80px;display:flex;gap:60px;align-items:center;justify-content:center;z-index:4}#t1-ov-prof .pcard{flex:1;background:var(--glass-bg-dark);border:var(--stroke) solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);padding:60px 52px 56px;display:flex;flex-direction:column;align-items:center;gap:0;position:relative;overflow:hidden;text-align:center}#t1-ov-prof .pcard::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-hi) 30%,var(--glass-hi) 70%,transparent)}#t1-ov-prof .pcard.featured{border-color:rgba(var(--accent-rgb),.38);box-shadow:var(--glass-shadow),0 0 80px rgba(var(--accent-rgb),.22)}#t1-ov-prof .avatar-ring{width:160px;height:160px;border-radius:50%;margin-bottom:38px;flex-shrink:0;position:relative;box-shadow:0 0 0 2px rgba(var(--accent-rgb),.5),0 0 28px rgba(var(--accent-rgb),.3),0 0 70px rgba(var(--accent-rgb),.14)}#t1-ov-prof .avatar-ring .avatar-fill{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.18) 0,rgba(var(--accent-rgb),.22) 40%,rgba(var(--canvas-deep),.85) 100%);border:var(--stroke) solid rgba(var(--accent-rgb),.45);display:flex;align-items:center;justify-content:center}#t1-ov-prof .avatar-ring .avatar-fill svg{width:72px;height:72px;stroke:rgba(var(--accent-rgb),0.80);fill:none;stroke-width:1.4;filter:drop-shadow(0 0 10px rgba(var(--accent-rgb), .5))}#t1-ov-prof .pcard.featured .avatar-ring{box-shadow:0 0 0 2px var(--accent),0 0 36px rgba(var(--accent-rgb),.5),0 0 100px rgba(var(--accent-rgb),.24)}#t1-ov-prof .pname{font-family:var(--font-display);font-weight:var(--wt-black);font-size:50px;letter-spacing:var(--track-snug);line-height:1.1;color:var(--white);text-shadow:var(--textglow);margin-bottom:16px}#t1-ov-prof .pcard.featured .pname{color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-prof .prole{font-family:var(--font-body);font-weight:var(--wt-med);font-size:28px;line-height:1.5;color:var(--text-dim);padding:0 12px}#t1-ov-prof .pdivider{width:52px;height:2px;border-radius:2px;margin:22px auto 22px;background:rgba(var(--accent-rgb),.5);box-shadow:0 0 10px rgba(var(--accent-rgb),.35)}#t1-ov-prof .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--vignette)}#t1-ov-prof .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:7}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-ov-prof" data-composition-id="t1-ov-prof" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="grid"></div> <div class="title-row"> <div class="title" data-slot="title">Meet the <em>Team</em></div> </div> <div class="cards"> <div class="pcard" id="prof-c1"> <div class="avatar-ring"> <div class="avatar-fill"> <svg viewBox="0 0 72 72"> <circle cx="36" cy="28" r="14"/> <path d="M10 64 C10 46 62 46 62 64"/> </svg> </div> </div> <div class="pname" data-slot="p1_name">Sarah Chen</div> <div class="pdivider"></div> <div class="prole" data-slot="p1_role">Head of Product Strategy</div> </div> <div class="pcard featured" id="prof-c2"> <div class="avatar-ring"> <div class="avatar-fill"> <svg viewBox="0 0 72 72"> <circle cx="36" cy="28" r="14"/> <path d="M10 64 C10 46 62 46 62 64"/> </svg> </div> </div> <div class="pname" data-slot="p2_name">Marcus Reid</div> <div class="pdivider"></div> <div class="prole" data-slot="p2_role">Founder & CEO</div> </div> <div class="pcard" id="prof-c3"> <div class="avatar-ring"> <div class="avatar-fill"> <svg viewBox="0 0 72 72"> <circle cx="36" cy="28" r="14"/> <path d="M10 64 C10 46 62 46 62 64"/> </svg> </div> </div> <div class="pname" data-slot="p3_name">Priya Nair</div> <div class="pdivider"></div> <div class="prole" data-slot="p3_role">Lead Engineer</div> </div> </div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       /* grain flicker — finite */
@@ -271,7 +65,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t1-ov-prof"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-ov-prof"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

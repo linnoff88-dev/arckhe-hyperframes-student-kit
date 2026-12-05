@@ -1,242 +1,35 @@
-<!doctype html>
-<!--
-  KALLAWAY · tier1 · overview · BEFOREAFTER
-  Full-screen takeover. Two glass cards side by side — BEFORE (left, dimmed)
-  and AFTER (right, accent-glowing). A vertical divider with "VS" separates them.
-  The AFTER card glows accent blue and its heading is accent-colored.
-  Cards slide in from their respective sides, BEFORE slightly before AFTER.
-  Slots: title, before_h, before_b, after_h, after_b.
--->
-<html>
-  <head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../tokens.css" />
-    <style>
-      html, body { margin: 0; }
-
-      #t1-ov-baft {
-        position: absolute; inset: 0; width: 1920px; height: 1080px;
-        background: var(--canvas); color: var(--text);
-        font-family: var(--font-display); overflow: hidden;
-      }
-
-      #t1-ov-baft .bloom {
-        position: absolute; inset: 0; background: var(--bloom-bottom); z-index: 1;
-      }
-      /* Slightly dimmer corner bloom on BEFORE side, brighter on AFTER */
-      #t1-ov-baft .bloom-right {
-        position: absolute; inset: 0; z-index: 1;
-        background: radial-gradient(80% 80% at 82% 60%,
-          rgba(var(--accent-rgb), 0.28) 0%, transparent 60%);
-      }
-      #t1-ov-baft .grid {
-        position: absolute; inset: 0; z-index: 1;
-        background-image: var(--dot); background-size: var(--dot-size); opacity: 0.44;
-        -webkit-mask-image: radial-gradient(130% 100% at 50% 55%, #000 28%, transparent 76%);
-                mask-image: radial-gradient(130% 100% at 50% 55%, #000 28%, transparent 76%);
-      }
-
-      /* Title */
-      #t1-ov-baft .title-row {
-        position: absolute; left: 0; right: 0; top: 88px; text-align: center; z-index: 4;
-      }
-      #t1-ov-baft .title {
-        font-family: var(--font-display); font-weight: var(--wt-bold);
-        font-size: var(--size-title); letter-spacing: var(--track-snug); line-height: 1.06;
-        color: var(--white); text-shadow: var(--textglow);
-        max-width: 1400px; margin: 0 auto;
-      }
-      #t1-ov-baft .title em {
-        font-style: normal; color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* Two-card layout + divider wrapper */
-      #t1-ov-baft .layout {
-        position: absolute; left: 100px; right: 100px; top: 248px; bottom: 72px;
-        display: flex; align-items: stretch; gap: 0; z-index: 4;
-      }
-
-      /* Glass card base — shared */
-      #t1-ov-baft .card {
-        flex: 1;
-        background: var(--glass-bg-dark);
-        border: var(--stroke) solid var(--glass-border);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--glass-shadow);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        padding: 72px 72px 64px;
-        display: flex; flex-direction: column; justify-content: flex-start;
-        position: relative; overflow: hidden;
-      }
-      /* Top hairline */
-      #t1-ov-baft .card::before {
-        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, var(--glass-hi) 25%, var(--glass-hi) 75%, transparent);
-      }
-
-      /* BEFORE card — slightly muted */
-      #t1-ov-baft #baft-before {
-        border-radius: var(--radius-lg) 0 0 var(--radius-lg);
-        opacity: 0.82;
-      }
-      #t1-ov-baft #baft-before::after {
-        content: ""; position: absolute; left: 0; top: 40px; bottom: 40px; width: 3px;
-        border-radius: 2px;
-        background: rgba(255,255,255,0.22);
-      }
-
-      /* AFTER card — accent glow */
-      #t1-ov-baft #baft-after {
-        border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-        border-color: rgba(var(--accent-rgb), 0.40);
-        box-shadow: var(--glass-shadow), 0 0 90px rgba(var(--accent-rgb), 0.24);
-      }
-      #t1-ov-baft #baft-after::after {
-        content: ""; position: absolute; left: 0; top: 40px; bottom: 40px; width: 3px;
-        border-radius: 2px;
-        background: var(--accent);
-        box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.60);
-      }
-
-      /* Column label */
-      #t1-ov-baft .col-label {
-        font-family: var(--font-mono); font-size: var(--size-label); font-weight: var(--wt-bold);
-        letter-spacing: var(--track-wide); text-transform: uppercase;
-        margin-bottom: 30px;
-      }
-      #t1-ov-baft #baft-before .col-label {
-        color: var(--text-faint);
-      }
-      #t1-ov-baft #baft-after .col-label {
-        color: var(--accent); text-shadow: var(--textglow-accent);
-      }
-
-      /* Card heading */
-      #t1-ov-baft .card-heading {
-        font-family: var(--font-display); font-weight: var(--wt-black);
-        font-size: 56px; letter-spacing: var(--track-snug); line-height: 1.14;
-        margin-bottom: 32px;
-      }
-      #t1-ov-baft #baft-before .card-heading {
-        color: var(--text-dim); text-shadow: none;
-      }
-      #t1-ov-baft #baft-after .card-heading {
-        color: var(--white); text-shadow: var(--textglow);
-      }
-
-      /* Card body */
-      #t1-ov-baft .card-body {
-        font-family: var(--font-body); font-weight: var(--wt-reg);
-        font-size: var(--size-body); line-height: 1.58;
-        color: var(--text-dim);
-      }
-
-      /* Center divider strip */
-      #t1-ov-baft .divider {
-        width: 72px; flex-shrink: 0;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 0; z-index: 5;
-      }
-      #t1-ov-baft .divider-line {
-        width: 1.5px; flex: 1;
-        background: linear-gradient(to bottom,
-          transparent 0%, rgba(var(--accent-rgb), 0.30) 30%,
-          rgba(var(--accent-rgb), 0.30) 70%, transparent 100%);
-      }
-      #t1-ov-baft .vs-pill {
-        width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0;
-        border: var(--stroke) solid rgba(var(--accent-rgb), 0.48);
-        background: rgba(var(--accent-rgb), 0.07);
-        box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.28);
-        display: flex; align-items: center; justify-content: center;
-        font-family: var(--font-mono); font-size: 20px; font-weight: var(--wt-bold);
-        letter-spacing: 0.06em; color: var(--accent);
-        text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.55);
-        margin: 12px 0;
-      }
-
-      #t1-ov-baft .vignette {
-        position: absolute; inset: 0; pointer-events: none; z-index: 6;
-        background: var(--vignette);
-      }
-      #t1-ov-baft .grain {
-        position: absolute; inset: -40px; background: var(--tex-grain);
-        background-size: 200px 200px; mix-blend-mode: overlay; opacity: 0.10;
-        pointer-events: none; z-index: 7;
-      }
-    
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-  <body>
-    <div id="t1-ov-baft" data-composition-id="t1-ov-baft" data-start="0" data-width="1920" data-height="1080">
-      <div class="bloom"></div>
-      <div class="bloom-right"></div>
-      <div class="grid"></div>
-
-      <div class="title-row">
-        <div class="title" data-slot="title">Where You Are vs. <em>Where You Could Be</em></div>
-      </div>
-
-      <div class="layout">
-        <!-- Before card -->
-        <div class="card" id="baft-before">
-          <div class="col-label">Before</div>
-          <div class="card-heading" data-slot="before_h">Guessing what to post and when</div>
-          <div class="card-body" data-slot="before_b">Hours lost each week on content that barely moves the needle — no system, no data, just hoping something lands.</div>
-        </div>
-
-        <!-- Vertical VS divider -->
-        <div class="divider">
-          <div class="divider-line"></div>
-          <div class="vs-pill">VS</div>
-          <div class="divider-line"></div>
-        </div>
-
-        <!-- After card -->
-        <div class="card" id="baft-after">
-          <div class="col-label">After</div>
-          <div class="card-heading" data-slot="after_h">A repeatable system that compounds every week</div>
-          <div class="card-body" data-slot="after_b">Clear strategy, batch production, and analytics that tell you exactly what's working — so each week gets easier.</div>
-        </div>
-      </div>
-
-      <div class="vignette"></div>
-      <div class="grain"></div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-    <script>
-      window.__timelines = window.__timelines || {};
+<!doctype html> <html> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <link rel="stylesheet" href="../../tokens.css"> <style>body,html{margin:0}#t1-ov-baft{position:absolute;inset:0;width:1920px;height:1080px;background:var(--canvas);color:var(--text);font-family:var(--font-display);overflow:hidden}#t1-ov-baft .bloom{position:absolute;inset:0;background:var(--bloom-bottom);z-index:1}#t1-ov-baft .bloom-right{position:absolute;inset:0;z-index:1;background:radial-gradient(80% 80% at 82% 60%,rgba(var(--accent-rgb),.28) 0,transparent 60%)}#t1-ov-baft .grid{position:absolute;inset:0;z-index:1;background-image:var(--dot);background-size:var(--dot-size);opacity:.44;-webkit-mask-image:radial-gradient(130% 100% at 50% 55%,#000 28%,transparent 76%);mask-image:radial-gradient(130% 100% at 50% 55%,#000 28%,transparent 76%)}#t1-ov-baft .title-row{position:absolute;left:0;right:0;top:88px;text-align:center;z-index:4}#t1-ov-baft .title{font-family:var(--font-display);font-weight:var(--wt-bold);font-size:var(--size-title);letter-spacing:var(--track-snug);line-height:1.06;color:var(--white);text-shadow:var(--textglow);max-width:1400px;margin:0 auto}#t1-ov-baft .title em{font-style:normal;color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-baft .layout{position:absolute;left:100px;right:100px;top:248px;bottom:72px;display:flex;align-items:stretch;gap:0;z-index:4}#t1-ov-baft .card{flex:1;background:var(--glass-bg-dark);border:var(--stroke) solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);padding:72px 72px 64px;display:flex;flex-direction:column;justify-content:flex-start;position:relative;overflow:hidden}#t1-ov-baft .card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-hi) 25%,var(--glass-hi) 75%,transparent)}#t1-ov-baft #baft-before{border-radius:var(--radius-lg) 0 0 var(--radius-lg);opacity:.82}#t1-ov-baft #baft-before::after{content:"";position:absolute;left:0;top:40px;bottom:40px;width:3px;border-radius:2px;background:rgba(255,255,255,.22)}#t1-ov-baft #baft-after{border-radius:0 var(--radius-lg) var(--radius-lg) 0;border-color:rgba(var(--accent-rgb),.4);box-shadow:var(--glass-shadow),0 0 90px rgba(var(--accent-rgb),.24)}#t1-ov-baft #baft-after::after{content:"";position:absolute;left:0;top:40px;bottom:40px;width:3px;border-radius:2px;background:var(--accent);box-shadow:0 0 18px rgba(var(--accent-rgb),.6)}#t1-ov-baft .col-label{font-family:var(--font-mono);font-size:var(--size-label);font-weight:var(--wt-bold);letter-spacing:var(--track-wide);text-transform:uppercase;margin-bottom:30px}#t1-ov-baft #baft-before .col-label{color:var(--text-faint)}#t1-ov-baft #baft-after .col-label{color:var(--accent);text-shadow:var(--textglow-accent)}#t1-ov-baft .card-heading{font-family:var(--font-display);font-weight:var(--wt-black);font-size:56px;letter-spacing:var(--track-snug);line-height:1.14;margin-bottom:32px}#t1-ov-baft #baft-before .card-heading{color:var(--text-dim);text-shadow:none}#t1-ov-baft #baft-after .card-heading{color:var(--white);text-shadow:var(--textglow)}#t1-ov-baft .card-body{font-family:var(--font-body);font-weight:var(--wt-reg);font-size:var(--size-body);line-height:1.58;color:var(--text-dim)}#t1-ov-baft .divider{width:72px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;z-index:5}#t1-ov-baft .divider-line{width:1.5px;flex:1;background:linear-gradient(to bottom,transparent 0,rgba(var(--accent-rgb),.3) 30%,rgba(var(--accent-rgb),.3) 70%,transparent 100%)}#t1-ov-baft .vs-pill{width:58px;height:58px;border-radius:50%;flex-shrink:0;border:var(--stroke) solid rgba(var(--accent-rgb),.48);background:rgba(var(--accent-rgb),.07);box-shadow:0 0 20px rgba(var(--accent-rgb),.28);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:20px;font-weight:var(--wt-bold);letter-spacing:.06em;color:var(--accent);text-shadow:0 0 10px rgba(var(--accent-rgb),.55);margin:12px 0}#t1-ov-baft .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--vignette)}#t1-ov-baft .grain{position:absolute;inset:-40px;background:var(--tex-grain);background-size:200px 200px;mix-blend-mode:overlay;opacity:.1;pointer-events:none;z-index:7}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}</style> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body><div class="rc-panel" role="region" aria-label="Ajustes de leitura" translate="no"><div class="rc-group" role="group" aria-label="Tema"><button type="button" class="rc-btn" data-arckhe-set-theme="papel">Papel</button><button type="button" class="rc-btn" data-arckhe-set-theme="sepia">Sepia</button><button type="button" class="rc-btn" data-arckhe-set-theme="escuro">Escuro</button></div> <div class="rc-group" role="group" aria-label="Fonte"><button type="button" class="rc-btn" data-arckhe-set-font="serif">Serif</button><button type="button" class="rc-btn" data-arckhe-set-font="sans">Sans</button><button type="button" class="rc-btn" data-arckhe-set-font="hyperlegible" title="Atkinson Hyperlegible — legibilidade máxima">Aa↹</button></div> <div class="rc-group" role="group" aria-label="Tamanho do texto"><button type="button" class="rc-btn" data-arckhe-set-fontscale="100">A</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="112">A+</button><button type="button" class="rc-btn" data-arckhe-set-fontscale="125">A++</button></div> <div class="rc-group" role="group" aria-label="Largura da linha"><button type="button" class="rc-btn" data-arckhe-set-linewidth="62">Estreito</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="66">Medio</button><button type="button" class="rc-btn" data-arckhe-set-linewidth="70">Largo</button></div></div> <div id="t1-ov-baft" data-composition-id="t1-ov-baft" data-start="0" data-width="1920" data-height="1080"> <div class="bloom"></div> <div class="bloom-right"></div> <div class="grid"></div> <div class="title-row"> <div class="title" data-slot="title">Where You Are vs. <em>Where You Could Be</em></div> </div> <div class="layout"> <div class="card" id="baft-before"> <div class="col-label">Before</div> <div class="card-heading" data-slot="before_h">Guessing what to post and when</div> <div class="card-body" data-slot="before_b">Hours lost each week on content that barely moves the needle — no system, no data, just hoping something lands.</div> </div> <div class="divider"> <div class="divider-line"></div> <div class="vs-pill">VS</div> <div class="divider-line"></div> </div> <div class="card" id="baft-after"> <div class="col-label">After</div> <div class="card-heading" data-slot="after_h">A repeatable system that compounds every week</div> <div class="card-body" data-slot="after_b">Clear strategy, batch production, and analytics that tell you exactly what's working — so each week gets easier.</div> </div> </div> <div class="vignette"></div> <div class="grain"></div> </div> <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script> <script> window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
       /* grain flicker — finite */
@@ -276,7 +69,45 @@
 
         .set({}, {}, 7);
 
-      window.__timelines["t1-ov-baft"] = tl;
-    </script>
-  </body>
-</html>
+      window.__timelines["t1-ov-baft"] = tl; </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

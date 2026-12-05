@@ -9,9 +9,9 @@ Um showreel promete que cada quadro foi uma decisêo. Esta skill transforma isso
 processo repetível: escolha um motivo, passe-o por seis ou sete capítulos de ofício que
 nêo se parecem entre si, corte no tempo da música e termine no motivo.
 
-A fonte do estilo é [a análise da referência](references/reference-breakdown.md), uma
+A fonte do estilo é [a análise da referência](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/), uma
 análise medida, segundo a segundo, do reel a partir do qual esta skill foi construída.
-Leia primeiro. As técnicas por capítulo estêo na [biblioteca de capítulos](references/chapter-library.md).
+Leia primeiro. As técnicas por capítulo estêo na [biblioteca de capítulos](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/).
 
 ## A gramática
 
@@ -30,7 +30,7 @@ Leia primeiro. As técnicas por capítulo estêo na [biblioteca de capítulos](r
    piscando), timecode embaixo à esquerda, régua de progresso com vêos entre capítulos
    embaixo no centro e o rótulo do capítulo embaixo à direita. Mono em caixa alta,
    tracking 0.2em, cerca de 16px. Inverte tinta/papel junto com o fundo. Parta do
-   [template da HUD](templates/hud.html).
+   [template da HUD](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/).
 5. **Tinta, papel, um acento e uma cor guardada.** A cor guardada só aparece na rajada do
    clímax. Toda troca de capítulo inverte o valor (escuro/claro) ou a saturaçêo
    (neutro/acento em tela cheia).
@@ -87,7 +87,7 @@ guardada do clímax. Só use marcas que o usuário tem direito de usar para esse
 ### 3. Mapa de capítulos: `STORYBOARD.md`
 
 Crie o projeto com `npm run new-video -- meu-reel` e preencha
-[o template de storyboard](templates/storyboard.md). Para cada capítulo, registre o
+[o template de storyboard](https://linnoff88-dev.github.io/arckhe-hyperframes-student-kit/). Para cada capítulo, registre o
 rótulo da disciplina, o objeto nativo da marca, o overlay de ferramenta, a
 transformaçêo de entrada, a de saída, o valor (escuro/papel/acento) e os SFX. Antes de construir:
 
